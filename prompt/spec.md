@@ -16,7 +16,7 @@ The challenge text was: "A proposal intelligence system that ingests RFPs, grant
 
 | Asked for | Where it is in BidReady |
 |---|---|
-| Ingests RFPs, grants and tenders | New bid page: paste text, choose a .docx, .txt or .md file, or load one of three samples |
+| Ingests RFPs, grants and tenders | New bid page: paste text, choose a .pdf, .docx, .txt or .md file, or load one of three samples |
 | Extracts compliance requirements | Requirements tab and Compliance matrix tab, with line numbers, priority, category and list context |
 | Auto-generates proposal drafts | Write missing drafts on the Overview tab, Write draft in the editor, and the assembled Proposal tab |
 | Manages collaboration | Owners, due dates, comments, approvals, the Working as menu, the Team work tab and the activity list |
@@ -36,7 +36,7 @@ State these limits openly. They appear on the landing page, in the interface or 
 
 - The reading is rule based. It does not call an external language model. The same document always gives the same result.
 - It expects documents in English.
-- PDF files are not read directly. The person copies the text and pastes it.
+- PDF files with real text are read directly. Scanned and protected PDF files are not. Columns and tables can lose their order, so the person checks the text before using it.
 - The workspace is stored in one browser. There are no accounts, no server and no live sync. Colleagues share the exported workspace file.
 - It does not send the bid. The person submits on the buyer's portal and records the receipt.
 - Evidence suggestions match on words. A person has to check that the evidence proves the point.
@@ -58,7 +58,7 @@ BidReady is a static site. There is one HTML file, one stylesheet and five scrip
 | css/style.css | The whole visual design |
 | js/engine.js | All rules: reading, extraction, evidence matching, drafting, checks, score, gates and output |
 | js/samples.js | Three sample documents and one sample organisation |
-| js/files.js | Reading uploaded files, including Word files, and saving downloads |
+| js/files.js | Reading uploaded files, including PDF and Word files, and saving downloads |
 | js/store.js | Loading, saving, checking and seeding the workspace |
 | js/app.js | Screens and user actions |
 | tests/engine.test.js | Tests for the engine, the store and the Word reader |
@@ -266,7 +266,7 @@ A summary row shows the number of active bids, the next deadline, the mandatory 
 
 ### 5.4 New bid
 
-The page has a file button, three sample buttons, a large text area with a live word count, and the button "Find the requirements". Fewer than 10 words gives a message and does not create a bid. A PDF gives a message that explains how to copy the text. Files above 5 MB and texts above 400,000 characters are refused. The text is always shown before it is used, so that the person can check it.
+The page has a file button, three sample buttons, a large text area with a live word count, and the button "Find the requirements". Fewer than 10 words gives a message and does not create a bid. A PDF is read in the browser and its text appears in the text area. A scanned or protected PDF gives a message that asks for the text instead. Files above 5 MB and texts above 400,000 characters are refused. The text is always shown before it is used, so that the person can check it.
 
 ### 5.5 Overview tab
 
@@ -470,6 +470,9 @@ Use this list to check that nothing was lost while copying. Every name below has
 | documentXmlToText | Turns the inner document of a Word file into lines. Each paragraph becomes one line, and list paragraphs start with a hyphen so that the engine sees them as list items |
 | inflate | Unpacks compressed data with the browser's own `DecompressionStream` |
 | docxToText | Finds the inner document in the Word file and reads it. A Word file is a zip archive, so the function reads the list at the end of the archive, finds `word/document.xml` and unpacks only that part |
+| inflateSafe, latin, multiply, hexToText, readString | Small helpers for PDF files: unpacking, bytes to text, positions and strings |
+| parseCMap | Reads the table that turns the codes of a PDF font into characters |
+| pdfToText | Reads the objects, pages, fonts and drawing commands of a PDF and rebuilds the lines from the position of each piece of text |
 | readDocument | Checks size and type, then reads the file or explains what to do instead |
 | download | Saves text as a file on the person's computer |
 
@@ -506,7 +509,7 @@ These notes help when the person later asks why something is the way it is, or a
 - **Why does editing remove the approval?** An approval is for a certain text. When the text changes, somebody has to look at it again.
 - **Why is the score limited to 89?** An average can hide a missing mandatory item. The limit makes sure that a bid never looks ready when it could be rejected.
 - **Why is the buyer's side listed separately?** Rights of the buyer, such as asking for a demonstration, matter for planning, but nobody has to answer them in the proposal.
-- **Why no PDF reader?** A good one needs a large library. Copying the text takes a few seconds and keeps the project free of dependencies.
+- **Why a small PDF reader of our own?** The usual libraries are larger than the whole project and would break the rule of no dependencies. This reader handles the common case, which is a PDF with real text made by an office program or a browser. The text is always shown first, so a person can correct it.
 - **Why line numbers everywhere?** They let a person check any result against the source at once. Trust comes from checking, not from the score.
 
 If the person asks for a change after the build, make the smallest change that does it, run the tests again, and add a test when a rule in the engine changes.

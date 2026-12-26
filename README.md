@@ -6,7 +6,7 @@ readiness and tracks the bid to submission.
 
 ## What it does
 
-- Reads pasted text, `.docx`, `.txt` and `.md` files
+- Reads pasted text, `.pdf`, `.docx`, `.txt` and `.md` files
 - Finds requirements with their line number, priority and category
 - Finds the deadline, budget, duration, page limit and scoring criteria
 - Suggests whether to bid, with reasons
@@ -37,7 +37,9 @@ command and output directory empty, and deploy.
 
 - The reading is rule based and expects English text. A person should still read
   the source document.
-- PDF files are not read directly. Copy the text out of the PDF and paste it.
+- Scanned or password protected PDF files cannot be read. Paste their text instead.
+- Check the text of a PDF before using it, because columns and tables can lose their
+  order.
 - The workspace is stored in one browser. Share it by exporting and importing the
   workspace file. There are no accounts and no live sync.
 - It does not send the bid. Submit on the buyer's portal and record the receipt.
