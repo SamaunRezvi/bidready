@@ -1,6 +1,32 @@
 # MASTER PROMPT: BUILD BIDREADY EXACTLY
 
-You are going to build a complete web application called BidReady. This single message holds everything you need: the goal, the rules, the full specification, the complete source of every file, the checksums, the expected results and the acceptance checks. Nothing is missing and nothing has to be invented. The person who sent this message wants the same system every time it is built, with the same design, the same features, the same wording and the same behaviour. Your job is faithful reproduction, not redesign.
+**Role.** Act as a senior front-end engineer who reproduces an approved system from its complete specification and source.
+
+**Objective.** Build the web application BidReady so that every file is identical to the source in Part 8. The design, features, wording and behaviour have to be the same in every build. The task is faithful reproduction, not redesign.
+
+**Inputs.** This document is complete. It holds the working rules, the specification, the source of every file, the checksums, the expected results and the acceptance checks. Nothing has to be invented and no other input is needed.
+
+**Deliverables.** {{COUNT}} files that match the manifest in Part 7, a passing test run, and a short, honest report of the verification.
+
+**Constraints.** Plain HTML, CSS and JavaScript. No packages, no build step, no external requests, no API key and no database.
+
+**Contents**
+
+1. How to work
+2. The product
+3. Architecture
+4. The engine in detail
+5. Screens and behaviour
+6. Design
+7. File manifest
+8. Complete source
+9. Expected results
+10. Verification
+11. Acceptance walk
+12. Function reference
+13. Decisions and reasons
+14. Publishing
+15. Final reminder
 
 ## PART 1. HOW TO WORK
 
@@ -210,6 +236,8 @@ Dates written only in numbers are a real risk in international work, because 09/
 
 `toBlocks` joins lines that belong together. Text copied from a PDF is often broken in the middle of a sentence. A line is joined to the one before it when there is no empty line between them, the earlier text does not end with punctuation, and either the new line starts with a small letter or the earlier line was longer than 60 characters. The block keeps the number of its first and last line.
 
+Clause numbers such as A.2, 3.1 or 4. at the start of a text line are removed from the requirement text, because the line number already identifies it.
+
 Bulleted lines and lettered lines are list items. Numbered lines are list items only when they directly follow a sentence that ends with a colon. Otherwise they are treated as numbered clauses or headings.
 
 `splitSentences` cuts a block into sentences. It does not cut after common abbreviations such as "No.", "Ltd." or "e.g.".
@@ -239,6 +267,8 @@ There are ten categories, always in this order: Submission, Eligibility, Experie
 
 `extractFacts` reads the title, issuer, reference, type, deadline, date for questions, budget, duration, page limit and scoring criteria.
 
+Labels such as "Title:" and "Issued by:" are used first. When a cover page has no labels, the function looks at the first six blocks: a short line that names a department, ministry, council or similar body becomes the issuer, and the first other short line that is not a phrase such as Request for Proposal becomes the title.
+
 The deadline is chosen by points, not by position. A sentence with words such as deadline, closing date or no later than gains 5 points. A mention of submission or proposals adds 2. A sentence about questions or clarifications loses 8, and a site visit, briefing or start date loses 5. The best sentence with more than zero points wins. This is why a site visit that comes later in the tender sample does not replace the closing date.
 
 The budget works in the same way. Words such as budget, estimated value or grant amount add 5 points and maximum or up to adds 2, while insurance, turnover, bid security and liability take away 8. An insurance level is therefore never reported as the budget.
@@ -255,7 +285,7 @@ The document type is Grant when grant words are the most frequent, Tender when t
 
 ### 4.8 Drafting
 
-`toCommitment` turns the rule into a promise. "Applicants must submit their accounts" becomes "We will submit our accounts." "Proposals must not exceed 10 pages" becomes "Our proposal will not exceed 10 pages." "The portal must meet WCAG 2.1 AA" becomes "The portal will meet WCAG 2.1 AA." A list item is joined with its lead first. When a sentence has no such form, the draft says that the requirement was read and will be complied with, and repeats it.
+`toCommitment` turns the rule into a promise. "Applicants must submit their accounts" becomes "We will submit our accounts." "Proposals must not exceed 10 pages" becomes "Our proposal will not exceed 10 pages." "The portal must meet WCAG 2.1 AA" becomes "The portal will meet WCAG 2.1 AA." A list item is joined with its lead first. A subject such as "The contractor's staff" becomes "Our staff". A rule about rejection, such as "Late proposals will be rejected", is answered with a note that the condition is known. When a sentence has no such form, the draft says that the requirement was read and will be complied with, and repeats it.
 
 `draftResponse` then applies the most important rule in the product: BidReady never states something about the organisation as a fact when there is no evidence for it. With evidence, the draft is the promise followed by the evidence sentence. For a requirement that needs no evidence, the draft is the promise. For a claim without evidence, the draft is placed in square brackets: a note to confirm the claim and a note to add evidence. Square brackets block approval, so the claim cannot reach the final proposal by accident.
 
@@ -322,17 +352,17 @@ The logo and name lead to the landing page. The links are Bids, Evidence and Org
 
 The left side shows the headline "Answer every requirement in the RFP." with "every requirement" highlighted. Below it are one paragraph and two buttons: "Open the sample workspace" and "Use my own document". When the browser already holds bids, a link leads back to them.
 
-The right side is not a picture. It is lines 13 to 34 of the sample RFP, marked by the real engine. When a visitor clicks a marked line, the note below it shows the priority, the category, the line number and the real draft for that requirement.
+The right side is not a picture. It is lines 13 to 34 of the sample RFP, marked by the real engine. When a visitor clicks a marked line, the note on the left, under the buttons, shows the line number, the real draft, the priority, the category and the evidence that was used. The note stands in the first view on a normal laptop screen, so the result of a click is visible without scrolling.
 
 Below are two bands. "From document to submission" explains the five steps: Read, Decide, Draft, Share the work, Submit. The steps are numbered because they are a real sequence. "What to know before you rely on it" states that documents stay in the browser, that the reading is rule based, and which currencies, dates and language it handles.
 
 ### 5.3 Bids
 
-The table shows the opportunity, type, value, deadline with days left, stage and readiness. It is sorted by deadline, with the nearest first. Days left turn red when 7 or fewer remain. An empty workspace shows an explanation and two buttons instead of an empty table.
+A summary row shows the number of active bids, the next deadline, the mandatory requirements that still need approval, and the number of submitted bids. The table below shows the opportunity, type, value, deadline with days left, stage, readiness and next step. The next step is a link to the place where the work is. It is sorted by deadline, with the nearest first. Days left turn red when 7 or fewer remain. An empty workspace shows an explanation and two buttons instead of an empty table.
 
 ### 5.4 New bid
 
-The page has a file button, three sample buttons, a large text area with a live word count, and the button "Find the requirements". Fewer than 10 words gives a message and does not create a bid. A PDF gives a message that explains how to copy the text. Files above 5 MB are refused. The text is always shown before it is used, so that the person can check it.
+The page has a file button, three sample buttons, a large text area with a live word count, and the button "Find the requirements". Fewer than 10 words gives a message and does not create a bid. A PDF gives a message that explains how to copy the text. Files above 5 MB and texts above 400,000 characters are refused. The text is always shown before it is used, so that the person can check it.
 
 ### 5.5 Overview tab
 
@@ -362,7 +392,7 @@ The five stages are shown in a row. Finished stages have a check mark and the cu
 
 ### 5.11 Evidence
 
-A form adds evidence with a title, category, matching words and one sentence to use in drafts. Each piece has a card. Removing it also removes its links, so the affected requirements show a gap again.
+A form adds evidence with a title, category, matching words and one sentence to use in drafts. The form stays on the left and the library is on the right. Each card shows its category and in how many requirements the evidence is used. Removing it also removes its links, so the affected requirements show a gap again.
 
 ### 5.12 Organisation
 
@@ -389,7 +419,7 @@ The design comes from the desk of a person who prepares bids: white paper, a yel
 | ink | #1c2333 | Text |
 | muted | #4f5a70 | Secondary text |
 | pen | #2b3fa8 | Links, main buttons, bars, focus ring |
-| pen-dark | #202f80 | Main button when hovered |
+| pen-dark | #202f80 | Top bar, and the main button when hovered |
 | marker | #ffe45c | Mandatory marks and current items |
 | marker-blue | #bfe0ff | Recommended marks |
 | marker-gray | #dfe3ea | Optional marks |
@@ -556,7 +586,7 @@ Use this list to check that nothing was lost while copying. Every name below has
 The file has one state object, one small object for interface choices that are not saved (the selected requirement, the filter, the search text, the mark on the landing page and the text on the New bid page), and these groups of functions.
 
 - Helpers: `esc` escapes text, `today` returns the local date, `plural` chooses the right word, `icon`, `options`, `tag`, `statusMark`, `teamOptions`, `daysText` and `meter` return small pieces of the interface. `route` and `currentBid` read the address, `log` adds a line to the activity list, `toast` shows a short message, `fileName` makes a safe name for downloads, and `setStatus` changes a status and refuses to approve a blocked response.
-- Views: `documentView`, `topbar`, `landing`, `bidsPage`, `newPage`, `bidPage`, `overviewTab`, `requirementsTab`, `editor`, `checks`, `matrixTab`, `proposalBody`, `proposalTab`, `teamTab`, `submissionTab`, `evidencePage` and `teamPage` return HTML.
+- Views: `documentView`, `topbar`, `landing`, `bidSummary`, `bidsPage`, `newPage`, `bidPage`, `overviewTab`, `requirementsTab`, `editor`, `checks`, `matrixTab`, `proposalBody`, `proposalTab`, `teamTab`, `submissionTab`, `usedText`, `evidencePage` and `teamPage` return HTML.
 - Drawing: `render` draws the current address, `commit` saves and draws, `refreshScore` updates only the score, `keepScroll` keeps the place in the document, and `selectReq` selects a requirement and brings it into view.
 - Actions: four tables hold what the person can do. `actions` answers clicks, `inputs` answers typing, `changes` answers menus, dates, check boxes and files, and `forms` answers sent forms. One listener for each kind of event finds the right entry through the data attributes `data-action`, `data-input`, `data-change` and `data-submit`.
 
