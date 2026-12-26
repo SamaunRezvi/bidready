@@ -96,6 +96,13 @@ test('a full run reaches submission only through the gates', () => {
   assert.ok(E.readiness(b, TODAY).score >= 90);
 });
 
+test('assigned work is due before a date stated in the requirement', () => {
+  const b = bid(0);
+  E.assignAll(b, S.workspace.team, TODAY);
+  assert.equal(b.items['R-002'].due, '2027-01-18');
+  assert.ok(b.requirements.every((r) => b.items[r.id].owner));
+});
+
 test('one open mandatory item holds the score at 89', () => {
   const b = bid(0);
   for (const r of b.requirements) Object.assign(b.items[r.id], { response: 'We will comply: ' + r.text, evidenceId: 'E-1', owner: 'T-1', status: 'approved' });

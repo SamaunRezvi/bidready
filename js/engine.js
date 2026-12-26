@@ -447,6 +447,9 @@
       var pick = (fit.length ? fit : team).reduce(function (a, m) { return load[m.id] < load[a.id] ? m : a; });
       item.owner = pick.id;
       item.due = addDays(today, Math.max(0, Math.floor(left * (r.priority === 'Mandatory' ? 0.5 : 0.7))));
+      /* A date inside the requirement wins when it comes sooner. */
+      var stated = findDates(r.text)[0];
+      if (stated && stated.iso >= today && stated.iso < item.due) item.due = stated.iso;
       load[pick.id]++;
       count++;
     });
