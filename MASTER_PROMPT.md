@@ -1,6 +1,32 @@
 # MASTER PROMPT: BUILD BIDREADY EXACTLY
 
-You are going to build a complete web application called BidReady. This single message holds everything you need: the goal, the rules, the full specification, the complete source of every file, the checksums, the expected results and the acceptance checks. Nothing is missing and nothing has to be invented. The person who sent this message wants the same system every time it is built, with the same design, the same features, the same wording and the same behaviour. Your job is faithful reproduction, not redesign.
+**Role.** Act as a senior front-end engineer who reproduces an approved system from its complete specification and source.
+
+**Objective.** Build the web application BidReady so that every file is identical to the source in Part 8. The design, features, wording and behaviour have to be the same in every build. The task is faithful reproduction, not redesign.
+
+**Inputs.** This document is complete. It holds the working rules, the specification, the source of every file, the checksums, the expected results and the acceptance checks. Nothing has to be invented and no other input is needed.
+
+**Deliverables.** 13 files that match the manifest in Part 7, a passing test run, and a short, honest report of the verification.
+
+**Constraints.** Plain HTML, CSS and JavaScript. No packages, no build step, no external requests, no API key and no database.
+
+**Contents**
+
+1. How to work
+2. The product
+3. Architecture
+4. The engine in detail
+5. Screens and behaviour
+6. Design
+7. File manifest
+8. Complete source
+9. Expected results
+10. Verification
+11. Acceptance walk
+12. Function reference
+13. Decisions and reasons
+14. Publishing
+15. Final reminder
 
 ## PART 1. HOW TO WORK
 
@@ -210,6 +236,8 @@ Dates written only in numbers are a real risk in international work, because 09/
 
 `toBlocks` joins lines that belong together. Text copied from a PDF is often broken in the middle of a sentence. A line is joined to the one before it when there is no empty line between them, the earlier text does not end with punctuation, and either the new line starts with a small letter or the earlier line was longer than 60 characters. The block keeps the number of its first and last line.
 
+Clause numbers such as A.2, 3.1 or 4. at the start of a text line are removed from the requirement text, because the line number already identifies it.
+
 Bulleted lines and lettered lines are list items. Numbered lines are list items only when they directly follow a sentence that ends with a colon. Otherwise they are treated as numbered clauses or headings.
 
 `splitSentences` cuts a block into sentences. It does not cut after common abbreviations such as "No.", "Ltd." or "e.g.".
@@ -239,6 +267,8 @@ There are ten categories, always in this order: Submission, Eligibility, Experie
 
 `extractFacts` reads the title, issuer, reference, type, deadline, date for questions, budget, duration, page limit and scoring criteria.
 
+Labels such as "Title:" and "Issued by:" are used first. When a cover page has no labels, the function looks at the first six blocks: a short line that names a department, ministry, council or similar body becomes the issuer, and the first other short line that is not a phrase such as Request for Proposal becomes the title.
+
 The deadline is chosen by points, not by position. A sentence with words such as deadline, closing date or no later than gains 5 points. A mention of submission or proposals adds 2. A sentence about questions or clarifications loses 8, and a site visit, briefing or start date loses 5. The best sentence with more than zero points wins. This is why a site visit that comes later in the tender sample does not replace the closing date.
 
 The budget works in the same way. Words such as budget, estimated value or grant amount add 5 points and maximum or up to adds 2, while insurance, turnover, bid security and liability take away 8. An insurance level is therefore never reported as the budget.
@@ -255,7 +285,7 @@ The document type is Grant when grant words are the most frequent, Tender when t
 
 ### 4.8 Drafting
 
-`toCommitment` turns the rule into a promise. "Applicants must submit their accounts" becomes "We will submit our accounts." "Proposals must not exceed 10 pages" becomes "Our proposal will not exceed 10 pages." "The portal must meet WCAG 2.1 AA" becomes "The portal will meet WCAG 2.1 AA." A list item is joined with its lead first. When a sentence has no such form, the draft says that the requirement was read and will be complied with, and repeats it.
+`toCommitment` turns the rule into a promise. "Applicants must submit their accounts" becomes "We will submit our accounts." "Proposals must not exceed 10 pages" becomes "Our proposal will not exceed 10 pages." "The portal must meet WCAG 2.1 AA" becomes "The portal will meet WCAG 2.1 AA." A list item is joined with its lead first. A subject such as "The contractor's staff" becomes "Our staff". A rule about rejection, such as "Late proposals will be rejected", is answered with a note that the condition is known. When a sentence has no such form, the draft says that the requirement was read and will be complied with, and repeats it.
 
 `draftResponse` then applies the most important rule in the product: BidReady never states something about the organisation as a fact when there is no evidence for it. With evidence, the draft is the promise followed by the evidence sentence. For a requirement that needs no evidence, the draft is the promise. For a claim without evidence, the draft is placed in square brackets: a note to confirm the claim and a note to add evidence. Square brackets block approval, so the claim cannot reach the final proposal by accident.
 
@@ -322,17 +352,17 @@ The logo and name lead to the landing page. The links are Bids, Evidence and Org
 
 The left side shows the headline "Answer every requirement in the RFP." with "every requirement" highlighted. Below it are one paragraph and two buttons: "Open the sample workspace" and "Use my own document". When the browser already holds bids, a link leads back to them.
 
-The right side is not a picture. It is lines 13 to 34 of the sample RFP, marked by the real engine. When a visitor clicks a marked line, the note below it shows the priority, the category, the line number and the real draft for that requirement.
+The right side is not a picture. It is lines 13 to 34 of the sample RFP, marked by the real engine. When a visitor clicks a marked line, the note on the left, under the buttons, shows the line number, the real draft, the priority, the category and the evidence that was used. The note stands in the first view on a normal laptop screen, so the result of a click is visible without scrolling.
 
 Below are two bands. "From document to submission" explains the five steps: Read, Decide, Draft, Share the work, Submit. The steps are numbered because they are a real sequence. "What to know before you rely on it" states that documents stay in the browser, that the reading is rule based, and which currencies, dates and language it handles.
 
 ### 5.3 Bids
 
-The table shows the opportunity, type, value, deadline with days left, stage and readiness. It is sorted by deadline, with the nearest first. Days left turn red when 7 or fewer remain. An empty workspace shows an explanation and two buttons instead of an empty table.
+A summary row shows the number of active bids, the next deadline, the mandatory requirements that still need approval, and the number of submitted bids. The table below shows the opportunity, type, value, deadline with days left, stage, readiness and next step. The next step is a link to the place where the work is. It is sorted by deadline, with the nearest first. Days left turn red when 7 or fewer remain. An empty workspace shows an explanation and two buttons instead of an empty table.
 
 ### 5.4 New bid
 
-The page has a file button, three sample buttons, a large text area with a live word count, and the button "Find the requirements". Fewer than 10 words gives a message and does not create a bid. A PDF gives a message that explains how to copy the text. Files above 5 MB are refused. The text is always shown before it is used, so that the person can check it.
+The page has a file button, three sample buttons, a large text area with a live word count, and the button "Find the requirements". Fewer than 10 words gives a message and does not create a bid. A PDF gives a message that explains how to copy the text. Files above 5 MB and texts above 400,000 characters are refused. The text is always shown before it is used, so that the person can check it.
 
 ### 5.5 Overview tab
 
@@ -362,7 +392,7 @@ The five stages are shown in a row. Finished stages have a check mark and the cu
 
 ### 5.11 Evidence
 
-A form adds evidence with a title, category, matching words and one sentence to use in drafts. Each piece has a card. Removing it also removes its links, so the affected requirements show a gap again.
+A form adds evidence with a title, category, matching words and one sentence to use in drafts. The form stays on the left and the library is on the right. Each card shows its category and in how many requirements the evidence is used. Removing it also removes its links, so the affected requirements show a gap again.
 
 ### 5.12 Organisation
 
@@ -389,7 +419,7 @@ The design comes from the desk of a person who prepares bids: white paper, a yel
 | ink | #1c2333 | Text |
 | muted | #4f5a70 | Secondary text |
 | pen | #2b3fa8 | Links, main buttons, bars, focus ring |
-| pen-dark | #202f80 | Main button when hovered |
+| pen-dark | #202f80 | Top bar, and the main button when hovered |
 | marker | #ffe45c | Mandatory marks and current items |
 | marker-blue | #bfe0ff | Recommended marks |
 | marker-gray | #dfe3ea | Optional marks |
@@ -438,13 +468,13 @@ Each file ends with exactly one line break and uses LF line endings. The size is
 | README.md | 1675 | c18a3f79c34cc8324f66ea92242f2b4d7f5b5211da61431512bd8af301aa8883 |
 | favicon.svg | 206 | e1215cc55a9ec5acd09d3fe9eb4bc965f9d365644fb72ba4b18eeb6e65e27697 |
 | index.html | 1002 | 922f47519fb69018c260331cb64b2643674f1153f80546cda7ee0a81c820ff62 |
-| css/style.css | 14093 | 3722ce76676f1bd3b6b432d97643110a448fb37984a4752c7b90de4b75d8d230 |
-| js/engine.js | 35472 | 5261675dfe6240f0ac986cce95f31367d38a4c2ec0f68c9d537f42331fd7887e |
+| css/style.css | 14959 | 560aee8effea7c5c3b178478805859b3c1802e1522bfa3e340cbafe138ea0358 |
+| js/engine.js | 36564 | 6ebf6df9d495c433176f73ed9f53e6818b5b2b878fe9cf0a9aab6715c7cdcf67 |
 | js/samples.js | 10085 | baefe263cb6d8480a45104c1a8b8e3cf946bbbda7264ca6bc63a8f3076916bb5 |
 | js/files.js | 3490 | 63e0cc3940df2b78b764c986110fb86cf6d769ed6f746df9075c2ab36cd17858 |
-| js/store.js | 5245 | d912b0c7147916295daba67e633326673edb3b6deb925e949869406d37aafd21 |
-| js/app.js | 42549 | 6d0c91671a7169df7ef4af960c66dbe052e287ffb4c9e6ef69005c0c615427ea |
-| tests/engine.test.js | 6986 | 475894637ca77b9694ad5721f6900b853ee922150fef6d39b1011154a8be3ae4 |
+| js/store.js | 5300 | 7509d48665885f6d1a715023409712ed3e1d496317469345c1e00ea5c7dbc079 |
+| js/app.js | 44417 | dcec4c549722c882bf70db5772e90bd9671879794efd183862e0288746c5289d |
+| tests/engine.test.js | 7696 | e74091a55f20f5a00be81c8f723cda8ba23fd5a77812a35bc2e219e55f60f771 |
 
 ## PART 8. COMPLETE SOURCE
 
@@ -614,15 +644,16 @@ main:focus { outline: none; }
 .noscript { padding: 48px 24px; text-align: center; }
 
 /* Top bar */
-.topbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; padding: 12px 28px; background: var(--paper); border-bottom: 1px solid var(--line); }
+.topbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; padding: 14px 28px; background: var(--pen-dark); color: #fff; }
 .brandlink { display: flex; align-items: center; gap: 10px; text-decoration: none; }
-.brand { font-size: 22px; font-weight: 700; color: var(--pen); }
+.brandlink img { padding: 3px; background: #fff; border-radius: 6px; }
+.brand { font-size: 23px; font-weight: 700; color: #fff; }
+.topbar :focus-visible { outline-color: var(--marker); }
 .topbar nav { display: flex; gap: 22px; flex: 1; }
-.topbar nav a { padding: 4px 0; color: var(--ink); text-decoration: none; border-bottom: 3px solid transparent; }
-.topbar nav a:hover { border-color: var(--line); }
+.topbar nav a { padding: 4px 0; color: #fff; text-decoration: none; border-bottom: 3px solid transparent; }
+.topbar nav a:hover { border-color: #8f9bd6; }
 .topbar nav a[aria-current] { border-color: var(--marker); font-weight: 700; }
-.who { color: var(--muted); }
-.who select { padding: 4px 6px; }
+.who select { padding: 5px 8px; background: #fff; color: var(--ink); border: 0; border-radius: 4px; }
 
 /* Controls */
 .btn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; background: var(--paper); color: var(--ink); border: 1px solid #8f99ad; border-radius: 4px; text-decoration: none; cursor: pointer; }
@@ -645,15 +676,16 @@ fieldset { margin: 0 0 14px; padding: 8px 12px; border: 1px solid var(--line); }
 .tick { display: inline-flex; align-items: center; gap: 6px; margin: 2px 14px 2px 0; }
 
 /* Landing */
-.hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; max-width: 1360px; margin: 0 auto; padding: 72px 28px 64px; align-items: start; }
+.hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; max-width: 1360px; margin: 0 auto; padding: 48px 28px 56px; align-items: start; }
 .hero h1 { margin-bottom: 22px; font-size: clamp(40px, 5vw, 66px); line-height: 1.1; }
 .hero mark { padding: 0 0.08em; color: inherit; background: linear-gradient(var(--marker), var(--marker)) no-repeat 0 0 / 100% 100%; -webkit-box-decoration-break: clone; box-decoration-break: clone; animation: stroke 0.9s 0.2s ease-out backwards; }
 @keyframes stroke { from { background-size: 0 100%; } }
 .hero-copy > p { max-width: 34em; font-size: 20px; }
 .hero-copy .row { margin-top: 24px; }
-.hero-demo { position: relative; padding-bottom: 24px; }
 .hero-demo .doc { max-height: none; }
-.note { position: relative; width: min(460px, 92%); margin: -14px 0 0 auto; padding: 16px 20px; background: var(--paper); border: 1px solid var(--pen); border-left-width: 6px; box-shadow: 0 10px 24px rgba(28, 35, 51, 0.16); }
+.note { margin-top: 32px; padding: 16px 20px; background: var(--paper); border: 1px solid var(--line); border-left: 6px solid var(--pen); border-radius: 0 8px 8px 0; box-shadow: 0 6px 18px rgba(28, 35, 51, 0.1); }
+.note h2 { margin-bottom: 8px; font-size: 20px; }
+.hint { margin: 10px 0 0; }
 .note p:last-child { margin: 0; }
 .band { padding: 56px 28px; background: var(--paper); border-top: 1px solid var(--line); }
 .band > * { max-width: 1304px; margin-left: auto; margin-right: auto; }
@@ -666,7 +698,7 @@ fieldset { margin: 0 0 14px; padding: 8px 12px; border: 1px solid var(--line); }
 .facts-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; padding: 0; list-style: none; }
 
 /* Marked-up document */
-.paper { background: var(--paper); border: 1px solid var(--line); box-shadow: 0 2px 8px rgba(28, 35, 51, 0.08); }
+.paper { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 2px 8px rgba(28, 35, 51, 0.08); }
 .paper-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 20px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
 .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 16px; }
 .key { display: inline-block; width: 18px; height: 11px; margin-right: 6px; border: 1px solid rgba(28, 35, 51, 0.35); }
@@ -698,7 +730,13 @@ fieldset { margin: 0 0 14px; padding: 8px 12px; border: 1px solid var(--line); }
 .tabs a[aria-current] { background: var(--paper); border-color: #8f99ad; box-shadow: inset 0 4px 0 var(--marker); font-weight: 700; }
 .tabs a:focus-visible { outline-offset: -3px; }
 .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 20px; align-items: start; }
-.card { min-width: 0; padding: 20px 22px; background: var(--paper); border: 1px solid var(--line); }
+.card { min-width: 0; padding: 20px 22px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 1px 4px rgba(28, 35, 51, 0.07); }
+.side { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 20px; align-items: start; }
+.side .cols { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); align-items: stretch; }
+.summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; margin: 0 0 20px; background: var(--line); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.summary div { padding: 14px 20px; background: var(--paper); }
+.summary dt { color: var(--muted); }
+.summary dd { margin: 0; font-size: 26px; font-weight: 700; }
 .empty { padding: 40px; background: var(--paper); border: 1px dashed #8f99ad; }
 .alert { display: flex; gap: 12px; margin-bottom: 20px; padding: 12px 18px; background: #fff6c9; border: 1px solid #b99a00; }
 .alert .icon { margin-top: 5px; }
@@ -720,7 +758,7 @@ fieldset { margin: 0 0 14px; padding: 8px 12px; border: 1px solid var(--line); }
 .num { padding-left: 12px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 /* Tables */
-.scroll { overflow-x: auto; background: var(--paper); border: 1px solid var(--line); }
+.scroll { overflow-x: auto; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; }
 .table { width: 100%; border-collapse: collapse; }
 .table th { padding: 10px 14px; text-align: left; white-space: nowrap; background: #f3f5f9; border-bottom: 1px solid #8f99ad; }
 .table td { padding: 10px 14px; vertical-align: top; border-bottom: 1px solid var(--line); }
@@ -777,7 +815,8 @@ blockquote { margin: 14px 0; padding: 4px 0 4px 16px; border-left: 4px solid var
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
 @media (max-width: 960px) {
-  .hero, .split { grid-template-columns: minmax(0, 1fr); }
+  .hero, .split, .side { grid-template-columns: minmax(0, 1fr); }
+  .summary { grid-template-columns: repeat(2, 1fr); }
   .hero { gap: 36px; padding-top: 40px; }
   .steps, .facts-list { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .split .doc { max-height: 42vh; }
@@ -879,6 +918,7 @@ blockquote { margin: 14px 0; padding: 4px 0 4px 16px; border-left: 4px solid var
   var BUYER = /^(?:the\s+)?(?:[\w'-]+\s+){0,4}?(?:authority|city|agency|buyer|client|foundation|purchaser|ministry|council|department|funder|fund|issuer|committee|commission|university|board|entity)\s+(?:will|shall|may|must|reserves|intends|expects)\b(?!\s+(?:not\s+)?be\b)/i;
   var BULLET = /^(?:[-*\u2022\u25aa\u25cf]\s+|\(?[a-z]\)\s+|\([ivx]+\)\s+)/i;
   var NUMBERED = /^\(?\d{1,2}[.)]\s+/;
+  var CLAUSE = /^(?:[A-Z]\.\d+(?:\.\d+)*|\d+(?:\.\d+)+|\d{1,2}[.)])[.)]?\s+(?=[A-Z])/;
   var ABBREVIATIONS = ['no', 'art', 'e.g', 'i.e', 'mr', 'mrs', 'ms', 'dr', 'ltd', 'inc', 'co', 'st', 'vs', 'approx', 'u.s', 'u.k', 'sec', 'ref', 'etc'];
 
   function wordCount(text) { var m = String(text || '').match(/\S+/g); return m ? m.length : 0; }
@@ -930,7 +970,7 @@ blockquote { margin: 14px 0; padding: 4px 0 4px 16px; border-left: 4px solid var
         prev.endNo = line.no;
         prev.lastLength = t.length;
       } else {
-        prev = { type: bullet ? 'bullet' : 'text', no: line.no, endNo: line.no, text: bullet ? t.replace(BULLET, '').replace(NUMBERED, '') : t, heading: heading, lastLength: t.length };
+        prev = { type: bullet ? 'bullet' : 'text', no: line.no, endNo: line.no, text: bullet ? t.replace(BULLET, '').replace(NUMBERED, '') : t.replace(CLAUSE, ''), heading: heading, lastLength: t.length };
         blocks.push(prev);
       }
       if (!bullet) inList = /:$/.test(prev.text);
@@ -950,7 +990,7 @@ blockquote { margin: 14px 0; padding: 4px 0 4px 16px; border-left: 4px solid var
   /* ---------- Categories and key terms ---------- */
 
   var CATEGORIES = [
-    ['Submission', ['submit', 'submission', 'deadline', 'portal', 'upload', 'pages', 'font', 'format', 'copies', 'signed', 'late', 'cover letter', 'no later than', 'remain valid', 'written in', 'clarification']],
+    ['Submission', ['submit', 'submission', 'deadline', 'portal', 'upload', 'pages', 'font', 'format', 'copies', 'signed', 'late', 'cover letter', 'no later than', 'remain valid', 'written in', 'clarification', 'offers received', 'due date', 'addenda']],
     ['Eligibility', ['eligib', 'registered', 'registration', 'legal entity', 'licen', 'tax', 'debarred', 'conflict of interest', 'incorporated', 'nonprofit', 'non-profit']],
     ['Experience', ['experience', 'reference', 'past performance', 'similar', 'track record', 'previous', 'completed']],
     ['Staffing', ['personnel', 'staff', 'team', 'project manager', 'cv', 'resume', 'qualified', 'engineer', 'technician']],
@@ -1035,7 +1075,7 @@ blockquote { margin: 14px 0; padding: 4px 0 4px 16px; border-left: 4px solid var
       var m;
       if (!f.title && (m = b.text.match(/^(?:(?:project|tender|programme|program|rfp)\s+)?title\s*:\s*(.+)$/i))) f.title = m[1].trim();
       if (!f.issuer && (m = b.text.match(/^(?:issued by|issuer|issuing (?:authority|agency)|buyer|client|funder|procuring entity|contracting authority)\s*:\s*(.+)$/i))) f.issuer = m[1].trim();
-      if (!f.reference && (m = b.text.match(/\b(?:reference|ref|rfp|tender|solicitation|call)\.?\s*(?:no\.?|number|id)?\s*[:#]\s*([A-Z0-9][A-Z0-9\/_.-]{3,})/i)) && /\d/.test(m[1])) f.reference = m[1].replace(/[.]$/, '');
+      if (!f.reference && (m = b.text.match(/\b(?:reference|ref|rfp|tender|solicitation|call)\)?\.?\s*(?:(?:no\.?|number|id)\s*[:#]?|[:#])\s*([A-Z0-9][A-Z0-9\/_.-]{3,})/i)) && /\d/.test(m[1])) f.reference = m[1].replace(/[.]$/, '');
       if ((m = b.text.match(/^(.{3,70}?)[\s:.(-]+(\d{1,3})\s*(%|points?|marks?)\)?\.?$/i)) && +m[2] <= 100 && !MANDATORY.test(b.text)) {
         f.criteria.push({ name: m[1].replace(/[\s:(-]+$/, ''), weight: +m[2], line: b.no });
       }
@@ -1069,6 +1109,12 @@ blockquote { margin: 14px 0; padding: 4px 0 4px 16px; border-left: 4px solid var
       });
     });
 
+    /* Many documents put the buyer and the title on the cover without labels. */
+    var cover = blocks.slice(0, 6).filter(function (b) { return wordCount(b.text) <= 12 && !/[:.?!]/.test(b.text); });
+    var buyerLine = cover.filter(function (b) { return /\b(department|ministry|city of|council|agency|authority|university|foundation|commission|county)\b/i.test(b.text); })[0];
+    if (!f.issuer && buyerLine) f.issuer = buyerLine.text;
+    var titleLine = cover.filter(function (b) { return b !== buyerLine && !/^(request for|invitation|call for|rfp|tender notice|section)\b/i.test(b.text); })[0];
+    if (!f.title && titleLine) f.title = titleLine.text;
     if (!f.title && first) f.title = first.text.replace(/:$/, '').slice(0, 120);
     var grants = (text.match(/\bgrants?\b|\bgrantees?\b/gi) || []).length;
     var tenders = (text.match(/\btender(?:s|ers?)?\b|\bbid security\b/gi) || []).length;
@@ -1159,6 +1205,7 @@ blockquote { margin: 14px 0; padding: 4px 0 4px 16px; border-left: 4px solid var
       text = leadText + ' ' + lowerFirst(text);
     }
     var m = text.match(/^(.*?)\b(must|shall|should|may|(?:is|are) required to|(?:is|are) encouraged to)\s+(not\s+)?(.+)$/i);
+    if (/\bwill (?:not )?be (?:accepted|considered|evaluated|rejected|disqualified)\b/i.test(text)) return 'We have noted this condition: ' + lowerFirst(text) + '.';
     if (!m) return 'We have read this requirement and will comply with it: ' + lowerFirst(text) + '.';
     var subject = m[1].trim(), not = m[3] ? 'not ' : '', rest = m[4];
     var isBidder = new RegExp('^(?:(?:the|all|each|every|any|successful|selected|lead|eligible|interested|winning)\\s+)*' + BIDDER_WORDS + '$', 'i').test(subject);
@@ -1170,6 +1217,7 @@ blockquote { margin: 14px 0; padding: 4px 0 4px 16px; border-left: 4px solid var
       return 'We will ' + not + rest + '.';
     }
     if (isDocument) return 'Our ' + (/financial/i.test(subject) ? 'financial ' : /technical/i.test(subject) ? 'technical ' : '') + 'proposal will ' + not + rest + '.';
+    subject = subject.replace(new RegExp('^(?:the\\s+)?' + BIDDER_WORDS + "['\u2019]s?\\s+", 'i'), 'our ');
     return upperFirst(subject) + ' will ' + not + rest + '.';
   }
 
@@ -1676,6 +1724,7 @@ blockquote { margin: 14px 0; padding: 4px 0 4px 16px; border-left: 4px solid var
   'use strict';
 
   var KEY = 'bidready.v1';
+  var MAX_SOURCE = 400000;
   var E = typeof module === 'object' && module.exports ? require('./engine.js') : root.Engine;
 
   function empty() { return { version: 1, me: '', profile: { name: '', contact: '', summary: '' }, team: [], evidence: [], bids: [] }; }
@@ -1697,7 +1746,7 @@ blockquote { margin: 14px 0; padding: 4px 0 4px 16px; border-left: 4px solid var
       return { id: text(e.id, 20), title: text(e.title, 200), category: oneOf(e.category, E.CATEGORY_NAMES, 'Technical'), tags: text(e.tags, 500), text: text(e.text, 3000) };
     });
     out.bids = data.bids.map(function (b) {
-      var bid = E.createBid(text(b.id, 20), text(b.source, 400000), date(b.createdOn) || '2027-01-01', []);
+      var bid = E.createBid(text(b.id, 20), text(b.source, MAX_SOURCE), date(b.createdOn) || '2027-01-01', []);
       var f = b.facts || {};
       ['title', 'issuer', 'reference'].forEach(function (k) { bid.facts[k] = text(f[k], 300); });
       bid.facts.type = oneOf(f.type, ['RFP', 'Grant', 'Tender'], bid.facts.type);
@@ -1772,7 +1821,7 @@ blockquote { margin: 14px 0; padding: 4px 0 4px 16px; border-left: 4px solid var
     return s;
   }
 
-  var api = { empty: empty, clean: clean, load: load, save: save, nextId: nextId, sample: sample };
+  var api = { MAX_SOURCE: MAX_SOURCE, empty: empty, clean: clean, load: load, save: save, nextId: nextId, sample: sample };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.Store = api;
 })(typeof self !== 'undefined' ? self : this);
@@ -1875,11 +1924,12 @@ blockquote { margin: 14px 0; padding: 4px 0 4px 16px; border-left: 4px solid var
     return '<section class="hero"><div class="hero-copy"><h1>Answer <mark>every requirement</mark> in the RFP.</h1>' +
       '<p>Paste an RFP, grant call or tender. BidReady marks each requirement, drafts the reply from your own evidence, shares out the work and shows what still blocks submission.</p>' +
       '<div class="row"><button class="btn btn-main" data-action="open-sample">Open the sample workspace</button><a class="btn" href="#/new">Use my own document</a></div>' +
-      (state.bids.length ? '<p class="small"><a href="#/bids">Return to your ' + plural(state.bids.length, 'bid') + '</a></p>' : '') + '</div>' +
+      (state.bids.length ? '<p class="small"><a href="#/bids">Return to your ' + plural(state.bids.length, 'bid') + '</a></p>' : '') +
+      '<aside class="note" aria-live="polite"><h2>Draft for line ' + pick.line + '</h2><p>' + esc(E.draftResponse(pick, ev)) + '</p><p class="small">' + tag(pick.priority) + ' <span class="muted">' + esc(pick.category) + '. ' + (ev ? 'Evidence: ' + esc(ev.title) + '.' : pick.needsEvidence ? 'No evidence found, so the claim stays open.' : 'This is a commitment, so no evidence is needed.') + '</span></p></aside></div>' +
       '<div class="hero-demo"><div class="paper"><div class="paper-head"><strong>Sample RFP, lines 13 to 34</strong><span class="legend">' +
       counts.map(function (c) { return '<span><i class="key key-' + c[0].toLowerCase() + '"></i>' + c[0] + ' ' + c[1] + '</span>'; }).join('') + '</span></div>' +
       documentView(text, bid.requirements, pick.id, 'hero-pick', 12, 34) + '</div>' +
-      '<aside class="note" aria-live="polite"><p>' + tag(pick.priority) + ' <span class="muted">' + esc(pick.category) + ', line ' + pick.line + '</span></p><p>' + esc(E.draftResponse(pick, ev)) + '</p><p class="muted small">' + (ev ? 'Evidence: ' + esc(ev.title) : pick.needsEvidence ? 'No evidence found, so the claim stays open.' : 'This is a commitment, so no evidence is needed.') + '</p></aside></div></section>' +
+      '<p class="muted hint">Click any marked line to see its draft.</p></div></section>' +
       '<section class="band"><h2>From document to submission</h2><ol class="steps">' + [
         ['Read', 'Deadline, budget, page limit, scoring criteria and every requirement, each with its line number.'],
         ['Decide', 'A bid or no-bid suggestion based on the evidence you hold and the days left.'],
@@ -1895,17 +1945,25 @@ blockquote { margin: 14px 0; padding: 4px 0 4px 16px; border-left: 4px solid var
 
   /* ---------- Bids ---------- */
 
+  function bidSummary(list) {
+    var active = list.filter(function (b) { return b.stage < 4 && b.decision !== 'no-go'; });
+    var next = active.filter(function (b) { return b.facts.deadline && b.facts.deadline >= today(); })[0];
+    var open = active.reduce(function (n, b) { return n + E.readiness(b, today()).openMandatory; }, 0);
+    var sent = list.filter(function (b) { return b.stage === 4; }).length;
+    return '<dl class="summary"><div><dt>Active bids</dt><dd>' + active.length + '</dd></div><div><dt>Next deadline</dt><dd>' + (next ? E.formatDate(next.facts.deadline) : 'None') + '</dd></div><div><dt>Mandatory requirements to approve</dt><dd>' + open + '</dd></div><div><dt>Submitted</dt><dd>' + sent + '</dd></div></dl>';
+  }
+
   function bidsPage() {
     if (!state.bids.length) {
       return '<div class="page"><h1>Bids</h1><div class="empty"><p>No bids yet. Start with a document, or open the sample workspace to look around.</p><div class="row"><a class="btn btn-main" href="#/new">New bid</a><button class="btn" data-action="open-sample">Open the sample workspace</button></div></div></div>';
     }
     var list = state.bids.slice().sort(function (a, b) { return (a.facts.deadline || '9999') < (b.facts.deadline || '9999') ? -1 : 1; });
-    return '<div class="page"><div class="page-head"><h1>Bids</h1><a class="btn btn-main" href="#/new">New bid</a></div>' +
-      '<div class="scroll"><table class="table"><thead><tr><th>Opportunity</th><th>Type</th><th>Value</th><th>Deadline</th><th>Stage</th><th>Readiness</th></tr></thead><tbody>' +
+    return '<div class="page"><div class="page-head"><h1>Bids</h1><a class="btn btn-main" href="#/new">New bid</a></div>' + bidSummary(list) +
+      '<div class="scroll"><table class="table"><thead><tr><th>Opportunity</th><th>Type</th><th>Value</th><th>Deadline</th><th>Stage</th><th>Readiness</th><th>Next step</th></tr></thead><tbody>' +
       list.map(function (b) {
         var r = E.readiness(b, today());
         var late = r.daysLeft !== null && r.daysLeft <= 7 && b.stage < 4;
-        return '<tr><td><a class="strong" href="#/bid/' + esc(b.id) + '/overview">' + esc(b.facts.title || 'Untitled document') + '</a><br><span class="muted">' + esc(b.facts.issuer || 'Issuer not found') + '</span></td><td>' + b.facts.type + '</td><td class="nowrap">' + E.formatMoney(b.facts.budget) + '</td><td class="nowrap">' + E.formatDate(b.facts.deadline) + '<br><span class="' + (late ? 'danger' : 'muted') + '">' + (b.stage === 4 ? 'Submitted' : daysText(r.daysLeft)) + '</span></td><td>' + (b.decision === 'no-go' ? 'Not bidding' : E.STAGES[b.stage]) + '</td><td class="nowrap"><strong>' + r.score + '</strong> ' + meter(r.score / 100, 'Readiness') + '<br><span class="muted">' + r.label + '</span></td></tr>';
+        return '<tr><td><a class="strong" href="#/bid/' + esc(b.id) + '/overview">' + esc(b.facts.title || 'Untitled document') + '</a><br><span class="muted">' + esc(b.facts.issuer || 'Issuer not found') + '</span></td><td>' + b.facts.type + '</td><td class="nowrap">' + E.formatMoney(b.facts.budget) + '</td><td class="nowrap">' + E.formatDate(b.facts.deadline) + '<br><span class="' + (late ? 'danger' : 'muted') + '">' + (b.stage === 4 ? 'Submitted' : daysText(r.daysLeft)) + '</span></td><td>' + (b.decision === 'no-go' ? 'Not bidding' : E.STAGES[b.stage]) + '</td><td class="nowrap"><strong>' + r.score + '</strong> ' + meter(r.score / 100, 'Readiness') + '<br><span class="muted">' + r.label + '</span></td><td>' + (b.stage === 4 || b.decision === 'no-go' ? '<span class="muted">None</span>' : b.stage === 0 && !b.decision ? '<a href="#/bid/' + esc(b.id) + '/overview">Decide whether to bid</a>' : r.actions.length ? '<a href="#/bid/' + esc(b.id) + '/' + r.actions[0].tab + '">' + r.actions[0].text + '</a>' : '<a href="#/bid/' + esc(b.id) + '/submission">Move to submission</a>') + '</td></tr>';
       }).join('') + '</tbody></table></div></div>';
   }
 
@@ -1913,7 +1971,7 @@ blockquote { margin: 14px 0; padding: 4px 0 4px 16px; border-left: 4px solid var
     return '<div class="page narrow"><h1>New bid</h1><p>Paste the full text of the RFP, grant call or tender. You can also choose a .docx, .txt or .md file. For a PDF, open it, select all, copy and paste.</p>' +
       '<div class="row"><label class="btn file">' + icon('file') + 'Choose a file<input type="file" accept=".docx,.txt,.md" data-change="file"></label>' +
       S.documents.map(function (d) { return '<button class="btn" data-action="fill-sample" data-id="' + d.id + '">Sample ' + (d.type === 'RFP' ? 'RFP' : d.type.toLowerCase()) + '</button>'; }).join('') + '</div>' +
-      '<label class="field">Document text<textarea id="source" rows="18" data-input="source" placeholder="Paste the document here">' + esc(ui.draftText) + '</textarea></label>' +
+      '<label class="field">Document text<textarea id="source" rows="12" data-input="source" placeholder="Paste the document here">' + esc(ui.draftText) + '</textarea></label>' +
       '<div class="row"><button class="btn btn-main" data-action="create-bid">Find the requirements</button><span class="muted" id="source-count">' + plural(E.wordCount(ui.draftText), 'word') + '</span></div></div>';
   }
 
@@ -1960,7 +2018,7 @@ blockquote { margin: 14px 0; padding: 4px 0 4px 16px; border-left: 4px solid var
       '<div class="grid3"><label class="field">Status<select data-change="item" data-key="status" id="item-status">' + options(E.STATUSES.map(function (s) { return [s, STATUS_NAMES[s]]; }), item.status) + '</select></label><label class="field">Owner<select data-change="item" data-key="owner">' + teamOptions(item.owner) + '</select></label><label class="field">Due<input type="date" data-change="item" data-key="due" value="' + esc(item.due) + '"></label></div>' +
       '<label class="field">Evidence<select data-change="item" data-key="evidenceId">' + options(evidence, item.evidenceId) + '</select></label>' +
       '<p class="muted small">Suggestions match on words. Check that the evidence really proves the point.</p>' +
-      '<label class="field">Response<textarea rows="7" data-input="response">' + esc(item.response) + '</textarea></label>' +
+      '<label class="field">Response<textarea rows="7" maxlength="20000" data-input="response">' + esc(item.response) + '</textarea></label>' +
       '<div class="row"><button class="btn" data-action="draft-one">' + (item.response ? 'Rewrite draft' : 'Write draft') + '</button><button class="btn btn-main" data-action="approve">Approve</button></div>' +
       '<div id="checks">' + checks(req, item) + '</div>' +
       '<h3>Comments</h3>' + (item.comments.length ? '<ul class="comments">' + item.comments.map(function (c) { return '<li><strong>' + esc(c.by) + '</strong> <span class="muted">' + E.formatDate(c.on) + '</span><br>' + esc(c.text) + '</li>'; }).join('') + '</ul>' : '<p class="muted">No comments yet.</p>') +
@@ -2031,9 +2089,16 @@ blockquote { margin: 14px 0; padding: 4px 0 4px 16px; border-left: 4px solid var
 
   var CATEGORY_OPTIONS = E.CATEGORY_NAMES.map(function (c) { return [c, c]; });
 
+  function usedText(id) {
+    var n = 0;
+    state.bids.forEach(function (b) { Object.keys(b.items).forEach(function (k) { if (b.items[k].evidenceId === id) n++; }); });
+    return n ? 'Used in ' + plural(n, 'requirement') : 'Not used yet';
+  }
+
   function evidencePage() {
-    return '<div class="page"><h1>Evidence</h1><p>Certificates, past projects, CVs and policies. BidReady uses these to back up claims in your drafts.</p><div class="cols"><section class="card"><h2>Add evidence</h2><form data-submit="evidence"><label class="field">Title<input name="title" required maxlength="200"></label><label class="field">Category<select name="category">' + options(CATEGORY_OPTIONS, 'Experience') + '</select></label><label class="field">Words to match<input name="tags" placeholder="solar installation experience" maxlength="500"></label><label class="field">Sentence to use in drafts<textarea name="text" rows="3" required maxlength="3000"></textarea></label><button class="btn btn-main">Add evidence</button></form></section>' +
-      state.evidence.map(function (e) { return '<section class="card"><h2>' + esc(e.title) + '</h2><p class="muted">' + e.category + '</p><p>' + esc(e.text) + '</p><button class="btn btn-small" data-action="remove-evidence" data-id="' + esc(e.id) + '">' + icon('trash') + 'Remove</button></section>'; }).join('') + '</div></div>';
+    return '<div class="page"><h1>Evidence</h1><p>Certificates, past projects, CVs and policies. BidReady uses these to back up claims in your drafts.</p><div class="side"><section class="card"><h2>Add evidence</h2><form data-submit="evidence"><label class="field">Title<input name="title" required maxlength="200"></label><label class="field">Category<select name="category">' + options(CATEGORY_OPTIONS, 'Experience') + '</select></label><label class="field">Words to match<input name="tags" placeholder="solar installation experience" maxlength="500"></label><label class="field">Sentence to use in drafts<textarea name="text" rows="3" required maxlength="3000"></textarea></label><button class="btn btn-main">Add evidence</button></form></section><div class="cols">' +
+      (state.evidence.length ? '' : '<div class="empty"><p>No evidence yet. Add a certificate, a past project or a CV to start.</p></div>') +
+      state.evidence.map(function (e) { return '<section class="card"><h2>' + esc(e.title) + '</h2><p class="muted">' + e.category + '. ' + usedText(e.id) + '</p><p>' + esc(e.text) + '</p><button class="btn btn-small" data-action="remove-evidence" data-id="' + esc(e.id) + '">' + icon('trash') + 'Remove</button></section>'; }).join('') + '</div></div></div>';
   }
 
   function teamPage() {
@@ -2100,6 +2165,7 @@ blockquote { margin: 14px 0; padding: 4px 0 4px 16px; border-left: 4px solid var
     'fill-sample': function (id) { ui.draftText = E.fillDates(E.findById(S.documents, id).text, today()); render(); },
     'create-bid': function () {
       if (E.wordCount(ui.draftText) < 10) { toast('Paste the document text first.'); return; }
+      if (ui.draftText.length > Store.MAX_SOURCE) { toast('The text is longer than ' + Store.MAX_SOURCE + ' characters. Leave out long annexes and try again.'); return; }
       var bid = E.createBid(Store.nextId('B', state.bids), ui.draftText, today(), state.evidence);
       log(bid, 'Added the document');
       state.bids.push(bid);
@@ -2374,6 +2440,14 @@ test('assigned work is due before a date stated in the requirement', () => {
   assert.ok(b.requirements.every((r) => b.items[r.id].owner));
 });
 
+test('handles a cover page without labels, clause numbers and possessives', () => {
+  const a = E.analyze('Department of Works\nRequest for Proposal (RFP) No. DW-2027-0015\nFleet Tracking Services\n\nSECTION A - GENERAL\nA.2 Offerors shall submit two copies.\nA.3 The contractor\'s staff must wear badges on site.');
+  assert.deepEqual([a.facts.issuer, a.facts.title, a.facts.reference], ['Department of Works', 'Fleet Tracking Services', 'DW-2027-0015']);
+  assert.equal(a.requirements[0].text, 'Offerors shall submit two copies.');
+  assert.equal(E.toCommitment(a.requirements[0]), 'We will submit two copies.');
+  assert.equal(E.toCommitment(a.requirements[1]), 'Our staff will wear badges on site.');
+});
+
 test('one open mandatory item holds the score at 89', () => {
   const b = bid(0);
   for (const r of b.requirements) Object.assign(b.items[r.id], { response: 'We will comply: ' + r.text, evidenceId: 'E-1', owner: 'T-1', status: 'approved' });
@@ -2440,7 +2514,7 @@ These results were produced by the source above, with today set to 4 January 202
 
 **R-003**, line 15, Mandatory, Submission, no evidence needed, owner Amina Rahman, due 26 January 2027. Draft: Our proposal will not exceed 40 pages, excluding annexes.
 
-**R-004**, line 16, Mandatory, Submission, no evidence needed, owner Amina Rahman, due 26 January 2027. Draft: We have read this requirement and will comply with it: late proposals will be rejected.
+**R-004**, line 16, Mandatory, Submission, no evidence needed, owner Amina Rahman, due 26 January 2027. Draft: We have noted this condition: late proposals will be rejected.
 
 **R-005**, line 17, Mandatory, Submission, no evidence needed, owner Amina Rahman, due 26 January 2027. Draft: Our proposal will remain valid for 120 days.
 
@@ -2574,7 +2648,7 @@ These results were produced by the source above, with today set to 4 January 202
 
 **R-015**, line 31, Mandatory, Submission, no evidence needed, owner Amina Rahman, due 18 January 2027. Draft: Our proposal will be signed by an authorised representative.
 
-**R-016**, line 32, Mandatory, Submission, no evidence needed, owner Amina Rahman, due 18 January 2027. Draft: We have read this requirement and will comply with it: electronic tenders will not be accepted.
+**R-016**, line 32, Mandatory, Submission, no evidence needed, owner Amina Rahman, due 18 January 2027. Draft: We have noted this condition: electronic tenders will not be accepted.
 
 ### 9.4 Sample workspace
 
@@ -2594,7 +2668,7 @@ node -e "const f=require('fs'),c=require('crypto');for(const p of process.argv.s
 
 2. Compare each value with Part 7. If one differs, first check the line endings (they have to be LF) and the last line break. Then compare the file with Part 8.
 3. Run `node --check js/app.js`. It prints nothing when the file is valid.
-4. Run `node --test tests/engine.test.js`. The result has to be 15 passed and 0 failed.
+4. Run `node --test tests/engine.test.js`. The result has to be 16 passed and 0 failed.
 
 The usual causes of a difference are: quotes changed to curly quotes, a backslash lost in a regular expression, an escape such as `\u2022` replaced by the real character, a shortened list of words, or a missing last line break.
 
@@ -2694,7 +2768,7 @@ Use this list to check that nothing was lost while copying. Every name below has
 The file has one state object, one small object for interface choices that are not saved (the selected requirement, the filter, the search text, the mark on the landing page and the text on the New bid page), and these groups of functions.
 
 - Helpers: `esc` escapes text, `today` returns the local date, `plural` chooses the right word, `icon`, `options`, `tag`, `statusMark`, `teamOptions`, `daysText` and `meter` return small pieces of the interface. `route` and `currentBid` read the address, `log` adds a line to the activity list, `toast` shows a short message, `fileName` makes a safe name for downloads, and `setStatus` changes a status and refuses to approve a blocked response.
-- Views: `documentView`, `topbar`, `landing`, `bidsPage`, `newPage`, `bidPage`, `overviewTab`, `requirementsTab`, `editor`, `checks`, `matrixTab`, `proposalBody`, `proposalTab`, `teamTab`, `submissionTab`, `evidencePage` and `teamPage` return HTML.
+- Views: `documentView`, `topbar`, `landing`, `bidSummary`, `bidsPage`, `newPage`, `bidPage`, `overviewTab`, `requirementsTab`, `editor`, `checks`, `matrixTab`, `proposalBody`, `proposalTab`, `teamTab`, `submissionTab`, `usedText`, `evidencePage` and `teamPage` return HTML.
 - Drawing: `render` draws the current address, `commit` saves and draws, `refreshScore` updates only the score, `keepScroll` keeps the place in the document, and `selectReq` selects a requirement and brings it into view.
 - Actions: four tables hold what the person can do. `actions` answers clicks, `inputs` answers typing, `changes` answers menus, dates, check boxes and files, and `forms` answers sent forms. One listener for each kind of event finds the right entry through the data attributes `data-action`, `data-input`, `data-change` and `data-submit`.
 
