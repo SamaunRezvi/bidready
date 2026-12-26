@@ -3,6 +3,7 @@
   'use strict';
 
   var KEY = 'bidready.v1';
+  var MAX_SOURCE = 400000;
   var E = typeof module === 'object' && module.exports ? require('./engine.js') : root.Engine;
 
   function empty() { return { version: 1, me: '', profile: { name: '', contact: '', summary: '' }, team: [], evidence: [], bids: [] }; }
@@ -24,7 +25,7 @@
       return { id: text(e.id, 20), title: text(e.title, 200), category: oneOf(e.category, E.CATEGORY_NAMES, 'Technical'), tags: text(e.tags, 500), text: text(e.text, 3000) };
     });
     out.bids = data.bids.map(function (b) {
-      var bid = E.createBid(text(b.id, 20), text(b.source, 400000), date(b.createdOn) || '2027-01-01', []);
+      var bid = E.createBid(text(b.id, 20), text(b.source, MAX_SOURCE), date(b.createdOn) || '2027-01-01', []);
       var f = b.facts || {};
       ['title', 'issuer', 'reference'].forEach(function (k) { bid.facts[k] = text(f[k], 300); });
       bid.facts.type = oneOf(f.type, ['RFP', 'Grant', 'Tender'], bid.facts.type);
@@ -99,7 +100,7 @@
     return s;
   }
 
-  var api = { empty: empty, clean: clean, load: load, save: save, nextId: nextId, sample: sample };
+  var api = { MAX_SOURCE: MAX_SOURCE, empty: empty, clean: clean, load: load, save: save, nextId: nextId, sample: sample };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.Store = api;
 })(typeof self !== 'undefined' ? self : this);

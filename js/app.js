@@ -92,11 +92,12 @@
     return '<section class="hero"><div class="hero-copy"><h1>Answer <mark>every requirement</mark> in the RFP.</h1>' +
       '<p>Paste an RFP, grant call or tender. BidReady marks each requirement, drafts the reply from your own evidence, shares out the work and shows what still blocks submission.</p>' +
       '<div class="row"><button class="btn btn-main" data-action="open-sample">Open the sample workspace</button><a class="btn" href="#/new">Use my own document</a></div>' +
-      (state.bids.length ? '<p class="small"><a href="#/bids">Return to your ' + plural(state.bids.length, 'bid') + '</a></p>' : '') + '</div>' +
+      (state.bids.length ? '<p class="small"><a href="#/bids">Return to your ' + plural(state.bids.length, 'bid') + '</a></p>' : '') +
+      '<aside class="note" aria-live="polite"><h2>Draft for line ' + pick.line + '</h2><p>' + esc(E.draftResponse(pick, ev)) + '</p><p class="small">' + tag(pick.priority) + ' <span class="muted">' + esc(pick.category) + '. ' + (ev ? 'Evidence: ' + esc(ev.title) + '.' : pick.needsEvidence ? 'No evidence found, so the claim stays open.' : 'This is a commitment, so no evidence is needed.') + '</span></p></aside></div>' +
       '<div class="hero-demo"><div class="paper"><div class="paper-head"><strong>Sample RFP, lines 13 to 34</strong><span class="legend">' +
       counts.map(function (c) { return '<span><i class="key key-' + c[0].toLowerCase() + '"></i>' + c[0] + ' ' + c[1] + '</span>'; }).join('') + '</span></div>' +
       documentView(text, bid.requirements, pick.id, 'hero-pick', 12, 34) + '</div>' +
-      '<aside class="note" aria-live="polite"><p>' + tag(pick.priority) + ' <span class="muted">' + esc(pick.category) + ', line ' + pick.line + '</span></p><p>' + esc(E.draftResponse(pick, ev)) + '</p><p class="muted small">' + (ev ? 'Evidence: ' + esc(ev.title) : pick.needsEvidence ? 'No evidence found, so the claim stays open.' : 'This is a commitment, so no evidence is needed.') + '</p></aside></div></section>' +
+      '<p class="muted hint">Click any marked line to see its draft.</p></div></section>' +
       '<section class="band"><h2>From document to submission</h2><ol class="steps">' + [
         ['Read', 'Deadline, budget, page limit, scoring criteria and every requirement, each with its line number.'],
         ['Decide', 'A bid or no-bid suggestion based on the evidence you hold and the days left.'],
@@ -112,17 +113,25 @@
 
   /* ---------- Bids ---------- */
 
+  function bidSummary(list) {
+    var active = list.filter(function (b) { return b.stage < 4 && b.decision !== 'no-go'; });
+    var next = active.filter(function (b) { return b.facts.deadline && b.facts.deadline >= today(); })[0];
+    var open = active.reduce(function (n, b) { return n + E.readiness(b, today()).openMandatory; }, 0);
+    var sent = list.filter(function (b) { return b.stage === 4; }).length;
+    return '<dl class="summary"><div><dt>Active bids</dt><dd>' + active.length + '</dd></div><div><dt>Next deadline</dt><dd>' + (next ? E.formatDate(next.facts.deadline) : 'None') + '</dd></div><div><dt>Mandatory requirements to approve</dt><dd>' + open + '</dd></div><div><dt>Submitted</dt><dd>' + sent + '</dd></div></dl>';
+  }
+
   function bidsPage() {
     if (!state.bids.length) {
       return '<div class="page"><h1>Bids</h1><div class="empty"><p>No bids yet. Start with a document, or open the sample workspace to look around.</p><div class="row"><a class="btn btn-main" href="#/new">New bid</a><button class="btn" data-action="open-sample">Open the sample workspace</button></div></div></div>';
     }
     var list = state.bids.slice().sort(function (a, b) { return (a.facts.deadline || '9999') < (b.facts.deadline || '9999') ? -1 : 1; });
-    return '<div class="page"><div class="page-head"><h1>Bids</h1><a class="btn btn-main" href="#/new">New bid</a></div>' +
-      '<div class="scroll"><table class="table"><thead><tr><th>Opportunity</th><th>Type</th><th>Value</th><th>Deadline</th><th>Stage</th><th>Readiness</th></tr></thead><tbody>' +
+    return '<div class="page"><div class="page-head"><h1>Bids</h1><a class="btn btn-main" href="#/new">New bid</a></div>' + bidSummary(list) +
+      '<div class="scroll"><table class="table"><thead><tr><th>Opportunity</th><th>Type</th><th>Value</th><th>Deadline</th><th>Stage</th><th>Readiness</th><th>Next step</th></tr></thead><tbody>' +
       list.map(function (b) {
         var r = E.readiness(b, today());
         var late = r.daysLeft !== null && r.daysLeft <= 7 && b.stage < 4;
-        return '<tr><td><a class="strong" href="#/bid/' + esc(b.id) + '/overview">' + esc(b.facts.title || 'Untitled document') + '</a><br><span class="muted">' + esc(b.facts.issuer || 'Issuer not found') + '</span></td><td>' + b.facts.type + '</td><td class="nowrap">' + E.formatMoney(b.facts.budget) + '</td><td class="nowrap">' + E.formatDate(b.facts.deadline) + '<br><span class="' + (late ? 'danger' : 'muted') + '">' + (b.stage === 4 ? 'Submitted' : daysText(r.daysLeft)) + '</span></td><td>' + (b.decision === 'no-go' ? 'Not bidding' : E.STAGES[b.stage]) + '</td><td class="nowrap"><strong>' + r.score + '</strong> ' + meter(r.score / 100, 'Readiness') + '<br><span class="muted">' + r.label + '</span></td></tr>';
+        return '<tr><td><a class="strong" href="#/bid/' + esc(b.id) + '/overview">' + esc(b.facts.title || 'Untitled document') + '</a><br><span class="muted">' + esc(b.facts.issuer || 'Issuer not found') + '</span></td><td>' + b.facts.type + '</td><td class="nowrap">' + E.formatMoney(b.facts.budget) + '</td><td class="nowrap">' + E.formatDate(b.facts.deadline) + '<br><span class="' + (late ? 'danger' : 'muted') + '">' + (b.stage === 4 ? 'Submitted' : daysText(r.daysLeft)) + '</span></td><td>' + (b.decision === 'no-go' ? 'Not bidding' : E.STAGES[b.stage]) + '</td><td class="nowrap"><strong>' + r.score + '</strong> ' + meter(r.score / 100, 'Readiness') + '<br><span class="muted">' + r.label + '</span></td><td>' + (b.stage === 4 || b.decision === 'no-go' ? '<span class="muted">None</span>' : b.stage === 0 && !b.decision ? '<a href="#/bid/' + esc(b.id) + '/overview">Decide whether to bid</a>' : r.actions.length ? '<a href="#/bid/' + esc(b.id) + '/' + r.actions[0].tab + '">' + r.actions[0].text + '</a>' : '<a href="#/bid/' + esc(b.id) + '/submission">Move to submission</a>') + '</td></tr>';
       }).join('') + '</tbody></table></div></div>';
   }
 
@@ -130,7 +139,7 @@
     return '<div class="page narrow"><h1>New bid</h1><p>Paste the full text of the RFP, grant call or tender. You can also choose a .docx, .txt or .md file. For a PDF, open it, select all, copy and paste.</p>' +
       '<div class="row"><label class="btn file">' + icon('file') + 'Choose a file<input type="file" accept=".docx,.txt,.md" data-change="file"></label>' +
       S.documents.map(function (d) { return '<button class="btn" data-action="fill-sample" data-id="' + d.id + '">Sample ' + (d.type === 'RFP' ? 'RFP' : d.type.toLowerCase()) + '</button>'; }).join('') + '</div>' +
-      '<label class="field">Document text<textarea id="source" rows="18" data-input="source" placeholder="Paste the document here">' + esc(ui.draftText) + '</textarea></label>' +
+      '<label class="field">Document text<textarea id="source" rows="12" data-input="source" placeholder="Paste the document here">' + esc(ui.draftText) + '</textarea></label>' +
       '<div class="row"><button class="btn btn-main" data-action="create-bid">Find the requirements</button><span class="muted" id="source-count">' + plural(E.wordCount(ui.draftText), 'word') + '</span></div></div>';
   }
 
@@ -177,7 +186,7 @@
       '<div class="grid3"><label class="field">Status<select data-change="item" data-key="status" id="item-status">' + options(E.STATUSES.map(function (s) { return [s, STATUS_NAMES[s]]; }), item.status) + '</select></label><label class="field">Owner<select data-change="item" data-key="owner">' + teamOptions(item.owner) + '</select></label><label class="field">Due<input type="date" data-change="item" data-key="due" value="' + esc(item.due) + '"></label></div>' +
       '<label class="field">Evidence<select data-change="item" data-key="evidenceId">' + options(evidence, item.evidenceId) + '</select></label>' +
       '<p class="muted small">Suggestions match on words. Check that the evidence really proves the point.</p>' +
-      '<label class="field">Response<textarea rows="7" data-input="response">' + esc(item.response) + '</textarea></label>' +
+      '<label class="field">Response<textarea rows="7" maxlength="20000" data-input="response">' + esc(item.response) + '</textarea></label>' +
       '<div class="row"><button class="btn" data-action="draft-one">' + (item.response ? 'Rewrite draft' : 'Write draft') + '</button><button class="btn btn-main" data-action="approve">Approve</button></div>' +
       '<div id="checks">' + checks(req, item) + '</div>' +
       '<h3>Comments</h3>' + (item.comments.length ? '<ul class="comments">' + item.comments.map(function (c) { return '<li><strong>' + esc(c.by) + '</strong> <span class="muted">' + E.formatDate(c.on) + '</span><br>' + esc(c.text) + '</li>'; }).join('') + '</ul>' : '<p class="muted">No comments yet.</p>') +
@@ -248,9 +257,16 @@
 
   var CATEGORY_OPTIONS = E.CATEGORY_NAMES.map(function (c) { return [c, c]; });
 
+  function usedText(id) {
+    var n = 0;
+    state.bids.forEach(function (b) { Object.keys(b.items).forEach(function (k) { if (b.items[k].evidenceId === id) n++; }); });
+    return n ? 'Used in ' + plural(n, 'requirement') : 'Not used yet';
+  }
+
   function evidencePage() {
-    return '<div class="page"><h1>Evidence</h1><p>Certificates, past projects, CVs and policies. BidReady uses these to back up claims in your drafts.</p><div class="cols"><section class="card"><h2>Add evidence</h2><form data-submit="evidence"><label class="field">Title<input name="title" required maxlength="200"></label><label class="field">Category<select name="category">' + options(CATEGORY_OPTIONS, 'Experience') + '</select></label><label class="field">Words to match<input name="tags" placeholder="solar installation experience" maxlength="500"></label><label class="field">Sentence to use in drafts<textarea name="text" rows="3" required maxlength="3000"></textarea></label><button class="btn btn-main">Add evidence</button></form></section>' +
-      state.evidence.map(function (e) { return '<section class="card"><h2>' + esc(e.title) + '</h2><p class="muted">' + e.category + '</p><p>' + esc(e.text) + '</p><button class="btn btn-small" data-action="remove-evidence" data-id="' + esc(e.id) + '">' + icon('trash') + 'Remove</button></section>'; }).join('') + '</div></div>';
+    return '<div class="page"><h1>Evidence</h1><p>Certificates, past projects, CVs and policies. BidReady uses these to back up claims in your drafts.</p><div class="side"><section class="card"><h2>Add evidence</h2><form data-submit="evidence"><label class="field">Title<input name="title" required maxlength="200"></label><label class="field">Category<select name="category">' + options(CATEGORY_OPTIONS, 'Experience') + '</select></label><label class="field">Words to match<input name="tags" placeholder="solar installation experience" maxlength="500"></label><label class="field">Sentence to use in drafts<textarea name="text" rows="3" required maxlength="3000"></textarea></label><button class="btn btn-main">Add evidence</button></form></section><div class="cols">' +
+      (state.evidence.length ? '' : '<div class="empty"><p>No evidence yet. Add a certificate, a past project or a CV to start.</p></div>') +
+      state.evidence.map(function (e) { return '<section class="card"><h2>' + esc(e.title) + '</h2><p class="muted">' + e.category + '. ' + usedText(e.id) + '</p><p>' + esc(e.text) + '</p><button class="btn btn-small" data-action="remove-evidence" data-id="' + esc(e.id) + '">' + icon('trash') + 'Remove</button></section>'; }).join('') + '</div></div></div>';
   }
 
   function teamPage() {
@@ -317,6 +333,7 @@
     'fill-sample': function (id) { ui.draftText = E.fillDates(E.findById(S.documents, id).text, today()); render(); },
     'create-bid': function () {
       if (E.wordCount(ui.draftText) < 10) { toast('Paste the document text first.'); return; }
+      if (ui.draftText.length > Store.MAX_SOURCE) { toast('The text is longer than ' + Store.MAX_SOURCE + ' characters. Leave out long annexes and try again.'); return; }
       var bid = E.createBid(Store.nextId('B', state.bids), ui.draftText, today(), state.evidence);
       log(bid, 'Added the document');
       state.bids.push(bid);
