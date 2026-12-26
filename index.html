@@ -9,13 +9,15 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <header class="topbar">
-    <img src="favicon.svg" alt="" width="30" height="30">
-    <span class="brand">BidReady</span>
-  </header>
-  <main class="intro">
-    <h1>Answer <mark>every requirement</mark> in the RFP.</h1>
-    <p>One workspace for reading RFPs, grant calls and tenders, drafting the response, sharing the work and tracking it to submission.</p>
-  </main>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar" id="topbar"></header>
+  <main id="main" tabindex="-1"></main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <noscript><p class="noscript">BidReady reads your document in the browser, so it needs JavaScript turned on.</p></noscript>
+  <script src="js/engine.js"></script>
+  <script src="js/samples.js"></script>
+  <script src="js/files.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
