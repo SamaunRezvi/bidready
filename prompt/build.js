@@ -1,4 +1,4 @@
-/* Puts the current source, checksums and expected results into MASTER_PROMPT.md. Run: node prompt/build.js */
+/* Builds both prompts from one specification and the current source, so they can never disagree. Run: node prompt/build.js */
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const root = path.join(__dirname, '..');
 const E = require('../js/engine.js'), S = require('../js/samples.js'), Store = require('../js/store.js');
@@ -31,7 +31,16 @@ const golden = S.documents.map((d, i) => {
   ].join('\n');
 }).join('\n') + '\n### 9.4 Sample workspace\n\n' + Store.sample(S, TODAY).bids.map((b) => { const r = E.readiness(b, TODAY); return `- ${b.id}, ${b.facts.title}: stage ${E.STAGES[b.stage]}, readiness ${r.score}, ${r.label}. Next actions: ${r.actions.map((a) => a.text).join('; ')}.`; }).join('\n');
 
-const values = { MANIFEST: manifest, FILES: sources, GOLDEN: golden, PATHS: FILES.join(' '), COUNT: String(files.length), TESTS: String((read('tests/engine.test.js').match(/^test\(/gm) || []).length) };
-const out = fs.readFileSync(path.join(__dirname, 'spec.md'), 'utf8').replace(/\r\n/g, '\n').replace(/\{\{(MANIFEST|FILES|GOLDEN|PATHS|COUNT|TESTS)\}\}/g, (_, k) => values[k]);
-fs.writeFileSync(path.join(root, 'MASTER_PROMPT.md'), out);
-console.log(out.split(/\s+/).filter(Boolean).length + ' words, ' + Buffer.byteLength(out) + ' bytes');
+const part = (name) => fs.readFileSync(path.join(__dirname, name), 'utf8').replace(/\r\n/g, '\n');
+const spec = part('spec.md');
+const titles = '1. How to work\n' + [...spec.matchAll(/^## PART (\d+)\. (.)(.+)$/gm)].map((m) => m[1] + '. ' + m[2] + m[3].toLowerCase()).join('\n');
+const values = {
+  MANIFEST: manifest, FILES: sources, GOLDEN: golden, PATHS: FILES.join(' '), COUNT: String(files.length), CONTENTS: titles,
+  TESTS: String((read('tests/engine.test.js').match(/^test\(/gm) || []).length),
+  EXACT: part('exact.md').trim(), STYLE: part('style.md').trim(), EXTRACT: part('extract.cjs'), PREVIEW: part('preview.cjs')
+};
+for (const [intro, target] of [['judges.md', 'MASTER_PROMPT.md'], ['builder.md', 'BUILDER_PROMPT.md']]) {
+  const out = (part(intro) + spec).replace(/\{\{([A-Z]+)\}\}/g, (all, k) => (k in values ? values[k] : all));
+  fs.writeFileSync(path.join(root, target), out);
+  console.log(target + ': ' + out.split(/\s+/).filter(Boolean).length + ' words, ' + Buffer.byteLength(out) + ' bytes');
+}
