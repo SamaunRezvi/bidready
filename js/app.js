@@ -203,7 +203,7 @@
       '<p class="muted">Showing ' + rows.length + ' of ' + bid.requirements.length + ' requirements</p><div class="scroll"><table class="table"><thead><tr><th>ID</th><th>Line</th><th>Requirement</th><th>Priority</th><th>Category</th><th>Evidence</th><th>Owner</th><th>Status</th></tr></thead><tbody>' +
       (rows.map(function (r) {
         var i = bid.items[r.id], ev = E.findById(state.evidence, i.evidenceId), o = E.findById(state.team, i.owner);
-        return '<tr><td><button class="link" data-action="open-req" data-id="' + r.id + '">' + r.id + '</button></td><td class="num">' + r.line + '</td><td class="wide">' + esc(r.text) + '</td><td>' + tag(r.priority) + '</td><td>' + r.category + '</td><td>' + (ev ? esc(ev.title) : r.needsEvidence ? '<span class="danger">Missing</span>' : '<span class="muted">Not needed</span>') + '</td><td>' + (o ? esc(o.name) : '<span class="muted">No owner</span>') + '</td><td>' + statusMark(i.status) + '</td></tr>';
+        return '<tr><td><button class="link" data-action="open-req" data-id="' + r.id + '">' + r.id + '</button></td><td class="num">' + r.line + '</td><td class="wide">' + (r.lead ? '<span class="muted">' + esc(r.lead) + '</span> ' : '') + esc(r.text) + '</td><td>' + tag(r.priority) + '</td><td>' + r.category + '</td><td>' + (ev ? esc(ev.title) : r.needsEvidence ? '<span class="danger">Missing</span>' : '<span class="muted">Not needed</span>') + '</td><td>' + (o ? esc(o.name) : '<span class="muted">No owner</span>') + '</td><td>' + statusMark(i.status) + '</td></tr>';
       }).join('') || '<tr><td colspan="8">No requirements match this filter.</td></tr>') + '</tbody></table></div>';
   }
 

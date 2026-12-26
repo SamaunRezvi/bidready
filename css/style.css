@@ -78,13 +78,13 @@ fieldset { margin: 0 0 14px; padding: 8px 12px; border: 1px solid var(--line); }
 /* Landing */
 .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; max-width: 1360px; margin: 0 auto; padding: 72px 28px 64px; align-items: start; }
 .hero h1 { margin-bottom: 22px; font-size: clamp(40px, 5vw, 66px); line-height: 1.1; }
-.hero mark { padding: 0 6px; color: inherit; background: linear-gradient(var(--marker), var(--marker)) no-repeat 0 0 / 100% 100%; -webkit-box-decoration-break: clone; box-decoration-break: clone; animation: stroke 0.9s 0.2s ease-out backwards; }
+.hero mark { padding: 0 0.08em; color: inherit; background: linear-gradient(var(--marker), var(--marker)) no-repeat 0 0 / 100% 100%; -webkit-box-decoration-break: clone; box-decoration-break: clone; animation: stroke 0.9s 0.2s ease-out backwards; }
 @keyframes stroke { from { background-size: 0 100%; } }
 .hero-copy > p { max-width: 34em; font-size: 20px; }
 .hero-copy .row { margin-top: 24px; }
 .hero-demo { position: relative; padding-bottom: 24px; }
 .hero-demo .doc { max-height: none; }
-.note { position: relative; width: min(460px, 92%); margin: -34px 0 0 auto; padding: 16px 20px; background: var(--paper); border: 1px solid var(--pen); border-left-width: 6px; box-shadow: 0 10px 24px rgba(28, 35, 51, 0.16); }
+.note { position: relative; width: min(460px, 92%); margin: -14px 0 0 auto; padding: 16px 20px; background: var(--paper); border: 1px solid var(--pen); border-left-width: 6px; box-shadow: 0 10px 24px rgba(28, 35, 51, 0.16); }
 .note p:last-child { margin: 0; }
 .band { padding: 56px 28px; background: var(--paper); border-top: 1px solid var(--line); }
 .band > * { max-width: 1304px; margin-left: auto; margin-right: auto; }
@@ -190,7 +190,7 @@ blockquote { margin: 14px 0; padding: 4px 0 4px 16px; border-left: 4px solid var
 
 /* Team, submission, proposal */
 .tasks { margin-top: 12px !important; }
-.tasks li { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+.tasks li { display: grid; align-items: start; grid-template-columns: auto 1fr auto; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
 .stages { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 22px; padding: 0; list-style: none; }
 .stages li { flex: 1 1 130px; padding: 10px 16px; background: var(--paper); border: 1px solid var(--line); color: var(--muted); }
 .stages .icon { margin-right: 8px; }
