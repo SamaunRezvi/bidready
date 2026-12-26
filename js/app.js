@@ -136,8 +136,8 @@
   }
 
   function newPage() {
-    return '<div class="page narrow"><h1>New bid</h1><p>Paste the full text of the RFP, grant call or tender. You can also choose a .docx, .txt or .md file. For a PDF, open it, select all, copy and paste.</p>' +
-      '<div class="row"><label class="btn file">' + icon('file') + 'Choose a file<input type="file" accept=".docx,.txt,.md" data-change="file"></label>' +
+    return '<div class="page narrow"><h1>New bid</h1><p>Paste the full text of the RFP, grant call or tender. You can also choose a .pdf, .docx, .txt or .md file. Scanned PDF pages have no text, so paste those instead.</p>' +
+      '<div class="row"><label class="btn file">' + icon('file') + 'Choose a file<input type="file" accept=".pdf,.docx,.txt,.md" data-change="file"></label>' +
       S.documents.map(function (d) { return '<button class="btn" data-action="fill-sample" data-id="' + d.id + '">Sample ' + (d.type === 'RFP' ? 'RFP' : d.type.toLowerCase()) + '</button>'; }).join('') + '</div>' +
       '<label class="field">Document text<textarea id="source" rows="12" data-input="source" placeholder="Paste the document here">' + esc(ui.draftText) + '</textarea></label>' +
       '<div class="row"><button class="btn btn-main" data-action="create-bid">Find the requirements</button><span class="muted" id="source-count">' + plural(E.wordCount(ui.draftText), 'word') + '</span></div></div>';

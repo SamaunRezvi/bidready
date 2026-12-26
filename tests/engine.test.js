@@ -148,3 +148,14 @@ test('reads the text of a Word file', async () => {
   const text = await Files.docxToText(zip.buffer.slice(zip.byteOffset, zip.byteOffset + zip.length));
   assert.equal(text, 'Bidders must sign & date.\n- Item');
 });
+
+test('reads the text of a PDF file and refuses one without text', async () => {
+  const make = (body) => {
+    const packed = zlib.deflateSync(Buffer.from(body));
+    return Buffer.concat([Buffer.from('%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n3 0 obj\n<< /Type /Page /Parent 2 0 R /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>\nendobj\n5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n4 0 obj\n<< /Length ' + packed.length + ' /Filter /FlateDecode >>\nstream\n'), packed, Buffer.from('\nendstream\nendobj\ntrailer << /Root 1 0 R >>\n%%EOF')]);
+  };
+  const read = (b) => Files.pdfToText(b.buffer.slice(b.byteOffset, b.byteOffset + b.length));
+  const text = await read(make('BT /F1 12 Tf 72 700 Td (Bidders must sign \\(and date\\) the form.) Tj 0 -14 Td [(Bidders must) -300 (submit two copies of the offer.)] TJ ET'));
+  assert.equal(text, 'Bidders must sign (and date) the form.\nBidders must submit two copies of the offer.');
+  await assert.rejects(read(make('q 100 0 0 100 0 0 cm /Im1 Do Q')), /No readable text/);
+});
