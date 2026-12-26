@@ -103,6 +103,14 @@ test('assigned work is due before a date stated in the requirement', () => {
   assert.ok(b.requirements.every((r) => b.items[r.id].owner));
 });
 
+test('handles a cover page without labels, clause numbers and possessives', () => {
+  const a = E.analyze('Department of Works\nRequest for Proposal (RFP) No. DW-2027-0015\nFleet Tracking Services\n\nSECTION A - GENERAL\nA.2 Offerors shall submit two copies.\nA.3 The contractor\'s staff must wear badges on site.');
+  assert.deepEqual([a.facts.issuer, a.facts.title, a.facts.reference], ['Department of Works', 'Fleet Tracking Services', 'DW-2027-0015']);
+  assert.equal(a.requirements[0].text, 'Offerors shall submit two copies.');
+  assert.equal(E.toCommitment(a.requirements[0]), 'We will submit two copies.');
+  assert.equal(E.toCommitment(a.requirements[1]), 'Our staff will wear badges on site.');
+});
+
 test('one open mandatory item holds the score at 89', () => {
   const b = bid(0);
   for (const r of b.requirements) Object.assign(b.items[r.id], { response: 'We will comply: ' + r.text, evidenceId: 'E-1', owner: 'T-1', status: 'approved' });

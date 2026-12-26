@@ -70,6 +70,7 @@
   var BUYER = /^(?:the\s+)?(?:[\w'-]+\s+){0,4}?(?:authority|city|agency|buyer|client|foundation|purchaser|ministry|council|department|funder|fund|issuer|committee|commission|university|board|entity)\s+(?:will|shall|may|must|reserves|intends|expects)\b(?!\s+(?:not\s+)?be\b)/i;
   var BULLET = /^(?:[-*\u2022\u25aa\u25cf]\s+|\(?[a-z]\)\s+|\([ivx]+\)\s+)/i;
   var NUMBERED = /^\(?\d{1,2}[.)]\s+/;
+  var CLAUSE = /^(?:[A-Z]\.\d+(?:\.\d+)*|\d+(?:\.\d+)+|\d{1,2}[.)])[.)]?\s+(?=[A-Z])/;
   var ABBREVIATIONS = ['no', 'art', 'e.g', 'i.e', 'mr', 'mrs', 'ms', 'dr', 'ltd', 'inc', 'co', 'st', 'vs', 'approx', 'u.s', 'u.k', 'sec', 'ref', 'etc'];
 
   function wordCount(text) { var m = String(text || '').match(/\S+/g); return m ? m.length : 0; }
@@ -121,7 +122,7 @@
         prev.endNo = line.no;
         prev.lastLength = t.length;
       } else {
-        prev = { type: bullet ? 'bullet' : 'text', no: line.no, endNo: line.no, text: bullet ? t.replace(BULLET, '').replace(NUMBERED, '') : t, heading: heading, lastLength: t.length };
+        prev = { type: bullet ? 'bullet' : 'text', no: line.no, endNo: line.no, text: bullet ? t.replace(BULLET, '').replace(NUMBERED, '') : t.replace(CLAUSE, ''), heading: heading, lastLength: t.length };
         blocks.push(prev);
       }
       if (!bullet) inList = /:$/.test(prev.text);
@@ -141,7 +142,7 @@
   /* ---------- Categories and key terms ---------- */
 
   var CATEGORIES = [
-    ['Submission', ['submit', 'submission', 'deadline', 'portal', 'upload', 'pages', 'font', 'format', 'copies', 'signed', 'late', 'cover letter', 'no later than', 'remain valid', 'written in', 'clarification']],
+    ['Submission', ['submit', 'submission', 'deadline', 'portal', 'upload', 'pages', 'font', 'format', 'copies', 'signed', 'late', 'cover letter', 'no later than', 'remain valid', 'written in', 'clarification', 'offers received', 'due date', 'addenda']],
     ['Eligibility', ['eligib', 'registered', 'registration', 'legal entity', 'licen', 'tax', 'debarred', 'conflict of interest', 'incorporated', 'nonprofit', 'non-profit']],
     ['Experience', ['experience', 'reference', 'past performance', 'similar', 'track record', 'previous', 'completed']],
     ['Staffing', ['personnel', 'staff', 'team', 'project manager', 'cv', 'resume', 'qualified', 'engineer', 'technician']],
@@ -226,7 +227,7 @@
       var m;
       if (!f.title && (m = b.text.match(/^(?:(?:project|tender|programme|program|rfp)\s+)?title\s*:\s*(.+)$/i))) f.title = m[1].trim();
       if (!f.issuer && (m = b.text.match(/^(?:issued by|issuer|issuing (?:authority|agency)|buyer|client|funder|procuring entity|contracting authority)\s*:\s*(.+)$/i))) f.issuer = m[1].trim();
-      if (!f.reference && (m = b.text.match(/\b(?:reference|ref|rfp|tender|solicitation|call)\.?\s*(?:no\.?|number|id)?\s*[:#]\s*([A-Z0-9][A-Z0-9\/_.-]{3,})/i)) && /\d/.test(m[1])) f.reference = m[1].replace(/[.]$/, '');
+      if (!f.reference && (m = b.text.match(/\b(?:reference|ref|rfp|tender|solicitation|call)\)?\.?\s*(?:(?:no\.?|number|id)\s*[:#]?|[:#])\s*([A-Z0-9][A-Z0-9\/_.-]{3,})/i)) && /\d/.test(m[1])) f.reference = m[1].replace(/[.]$/, '');
       if ((m = b.text.match(/^(.{3,70}?)[\s:.(-]+(\d{1,3})\s*(%|points?|marks?)\)?\.?$/i)) && +m[2] <= 100 && !MANDATORY.test(b.text)) {
         f.criteria.push({ name: m[1].replace(/[\s:(-]+$/, ''), weight: +m[2], line: b.no });
       }
@@ -260,6 +261,12 @@
       });
     });
 
+    /* Many documents put the buyer and the title on the cover without labels. */
+    var cover = blocks.slice(0, 6).filter(function (b) { return wordCount(b.text) <= 12 && !/[:.?!]/.test(b.text); });
+    var buyerLine = cover.filter(function (b) { return /\b(department|ministry|city of|council|agency|authority|university|foundation|commission|county)\b/i.test(b.text); })[0];
+    if (!f.issuer && buyerLine) f.issuer = buyerLine.text;
+    var titleLine = cover.filter(function (b) { return b !== buyerLine && !/^(request for|invitation|call for|rfp|tender notice|section)\b/i.test(b.text); })[0];
+    if (!f.title && titleLine) f.title = titleLine.text;
     if (!f.title && first) f.title = first.text.replace(/:$/, '').slice(0, 120);
     var grants = (text.match(/\bgrants?\b|\bgrantees?\b/gi) || []).length;
     var tenders = (text.match(/\btender(?:s|ers?)?\b|\bbid security\b/gi) || []).length;
@@ -350,6 +357,7 @@
       text = leadText + ' ' + lowerFirst(text);
     }
     var m = text.match(/^(.*?)\b(must|shall|should|may|(?:is|are) required to|(?:is|are) encouraged to)\s+(not\s+)?(.+)$/i);
+    if (/\bwill (?:not )?be (?:accepted|considered|evaluated|rejected|disqualified)\b/i.test(text)) return 'We have noted this condition: ' + lowerFirst(text) + '.';
     if (!m) return 'We have read this requirement and will comply with it: ' + lowerFirst(text) + '.';
     var subject = m[1].trim(), not = m[3] ? 'not ' : '', rest = m[4];
     var isBidder = new RegExp('^(?:(?:the|all|each|every|any|successful|selected|lead|eligible|interested|winning)\\s+)*' + BIDDER_WORDS + '$', 'i').test(subject);
@@ -361,6 +369,7 @@
       return 'We will ' + not + rest + '.';
     }
     if (isDocument) return 'Our ' + (/financial/i.test(subject) ? 'financial ' : /technical/i.test(subject) ? 'technical ' : '') + 'proposal will ' + not + rest + '.';
+    subject = subject.replace(new RegExp('^(?:the\\s+)?' + BIDDER_WORDS + "['\u2019]s?\\s+", 'i'), 'our ');
     return upperFirst(subject) + ' will ' + not + rest + '.';
   }
 
