@@ -70,7 +70,7 @@ Follow this order. Each step names its files, so that all 13 files are covered e
 | 6 | Sample data | `js/samples.js` | The three buyers and currencies, the date marks, and why every name is invented |
 | 7 | Files and storage | `js/files.js`, `js/store.js` | How a Word file is read without a library, and why imported data is rebuilt field by field |
 | 8 | Screens and actions | `js/app.js` | How drawing and events work, the requirement editor, and why an edited response loses its approval |
-| 9 | Automated tests | `tests/engine.test.js` | What the 16 tests protect, with the three most important ones explained |
+| 9 | Automated tests | `tests/engine.test.js` | What the 17 tests protect, with the three most important ones explained |
 | 10 | Verification | None | Checksums against Part 7, the test run, and two or three values compared with Part 9 |
 | 11 | Walkthrough and handover | None | One bid from document to submission as in Part 11, the known limits, and how to publish with Part 14 |
 
@@ -157,7 +157,7 @@ The challenge text was: "A proposal intelligence system that ingests RFPs, grant
 
 | Asked for | Where it is in BidReady |
 |---|---|
-| Ingests RFPs, grants and tenders | New bid page: paste text, choose a .docx, .txt or .md file, or load one of three samples |
+| Ingests RFPs, grants and tenders | New bid page: paste text, choose a .pdf, .docx, .txt or .md file, or load one of three samples |
 | Extracts compliance requirements | Requirements tab and Compliance matrix tab, with line numbers, priority, category and list context |
 | Auto-generates proposal drafts | Write missing drafts on the Overview tab, Write draft in the editor, and the assembled Proposal tab |
 | Manages collaboration | Owners, due dates, comments, approvals, the Working as menu, the Team work tab and the activity list |
@@ -177,7 +177,7 @@ State these limits openly. They appear on the landing page, in the interface or 
 
 - The reading is rule based. It does not call an external language model. The same document always gives the same result.
 - It expects documents in English.
-- PDF files are not read directly. The person copies the text and pastes it.
+- PDF files with real text are read directly. Scanned and protected PDF files are not. Columns and tables can lose their order, so the person checks the text before using it.
 - The workspace is stored in one browser. There are no accounts, no server and no live sync. Colleagues share the exported workspace file.
 - It does not send the bid. The person submits on the buyer's portal and records the receipt.
 - Evidence suggestions match on words. A person has to check that the evidence proves the point.
@@ -199,7 +199,7 @@ BidReady is a static site. There is one HTML file, one stylesheet and five scrip
 | css/style.css | The whole visual design |
 | js/engine.js | All rules: reading, extraction, evidence matching, drafting, checks, score, gates and output |
 | js/samples.js | Three sample documents and one sample organisation |
-| js/files.js | Reading uploaded files, including Word files, and saving downloads |
+| js/files.js | Reading uploaded files, including PDF and Word files, and saving downloads |
 | js/store.js | Loading, saving, checking and seeding the workspace |
 | js/app.js | Screens and user actions |
 | tests/engine.test.js | Tests for the engine, the store and the Word reader |
@@ -407,7 +407,7 @@ A summary row shows the number of active bids, the next deadline, the mandatory 
 
 ### 5.4 New bid
 
-The page has a file button, three sample buttons, a large text area with a live word count, and the button "Find the requirements". Fewer than 10 words gives a message and does not create a bid. A PDF gives a message that explains how to copy the text. Files above 5 MB and texts above 400,000 characters are refused. The text is always shown before it is used, so that the person can check it.
+The page has a file button, three sample buttons, a large text area with a live word count, and the button "Find the requirements". Fewer than 10 words gives a message and does not create a bid. A PDF is read in the browser and its text appears in the text area. A scanned or protected PDF gives a message that asks for the text instead. Files above 5 MB and texts above 400,000 characters are refused. The text is always shown before it is used, so that the person can check it.
 
 ### 5.5 Overview tab
 
@@ -510,16 +510,16 @@ Each file ends with exactly one line break and uses LF line endings. The size is
 | .gitattributes | 19 | d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c |
 | .gitignore | 49 | 80e93d97dbffea57432db244de9f321ac884cca71a0a72e6e7b5688ccbd7f6bf |
 | vercel.json | 254 | b55b78a905a1f7a45dc2a425b4956bd46de13d7b114e52aa1e857cb9e8b4af9d |
-| README.md | 1675 | c18a3f79c34cc8324f66ea92242f2b4d7f5b5211da61431512bd8af301aa8883 |
+| README.md | 1783 | 0f5e7f17aa287ea489ca6adb16e550201191e1dab1e32af5ca89fe0f97c8a925 |
 | favicon.svg | 206 | e1215cc55a9ec5acd09d3fe9eb4bc965f9d365644fb72ba4b18eeb6e65e27697 |
 | index.html | 1002 | 922f47519fb69018c260331cb64b2643674f1153f80546cda7ee0a81c820ff62 |
 | css/style.css | 14959 | 560aee8effea7c5c3b178478805859b3c1802e1522bfa3e340cbafe138ea0358 |
 | js/engine.js | 36564 | 6ebf6df9d495c433176f73ed9f53e6818b5b2b878fe9cf0a9aab6715c7cdcf67 |
 | js/samples.js | 10085 | baefe263cb6d8480a45104c1a8b8e3cf946bbbda7264ca6bc63a8f3076916bb5 |
-| js/files.js | 3490 | 63e0cc3940df2b78b764c986110fb86cf6d769ed6f746df9075c2ab36cd17858 |
+| js/files.js | 14673 | 619b3f7fe306a405353f96052fe1612d0e382ef91be8d0bfe4c8ef99e35f0ea9 |
 | js/store.js | 5300 | 7509d48665885f6d1a715023409712ed3e1d496317469345c1e00ea5c7dbc079 |
-| js/app.js | 44417 | dcec4c549722c882bf70db5772e90bd9671879794efd183862e0288746c5289d |
-| tests/engine.test.js | 7696 | e74091a55f20f5a00be81c8f723cda8ba23fd5a77812a35bc2e219e55f60f771 |
+| js/app.js | 44436 | b7536ef96a6e70dca75c561e2964c9d6de0a29668d4eb7c8d54e3df789c381cb |
+| tests/engine.test.js | 8839 | b73aaa2e5f5989b6fdc225f75243f90755e53e8537c56ef0b2ca160bf0eb70f6 |
 
 ## PART 8. COMPLETE SOURCE
 
@@ -568,7 +568,7 @@ readiness and tracks the bid to submission.
 
 ## What it does
 
-- Reads pasted text, `.docx`, `.txt` and `.md` files
+- Reads pasted text, `.pdf`, `.docx`, `.txt` and `.md` files
 - Finds requirements with their line number, priority and category
 - Finds the deadline, budget, duration, page limit and scoring criteria
 - Suggests whether to bid, with reasons
@@ -599,7 +599,9 @@ command and output directory empty, and deploy.
 
 - The reading is rule based and expects English text. A person should still read
   the source document.
-- PDF files are not read directly. Copy the text out of the PDF and paste it.
+- Scanned or password protected PDF files cannot be read. Paste their text instead.
+- Check the text of a PDF before using it, because columns and tables can lose their
+  order.
 - The workspace is stored in one browser. Share it by exporting and importing the
   workspace file. There are no accounts and no live sync.
 - It does not send the bid. Submit on the buyer's portal and record the receipt.
@@ -1736,12 +1738,221 @@ blockquote { margin: 14px 0; padding: 4px 0 4px 16px; border-left: 4px solid var
     throw new Error('This Word document has no readable text.');
   }
 
+  /* ---------- PDF ---------- */
+
+  /* Keeps what was unpacked before an error, because many PDF files have extra bytes after a stream. */
+  async function inflateSafe(bytes) {
+    var reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate')).getReader(), parts = [];
+    try {
+      for (;;) {
+        var step = await reader.read();
+        if (step.done) break;
+        parts.push(step.value);
+      }
+    } catch (err) { /* The parts read so far are still good. */ }
+    return new Uint8Array(await new Blob(parts).arrayBuffer());
+  }
+
+  function latin(bytes) {
+    var out = '';
+    for (var i = 0; i < bytes.length; i += 8192) out += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+    return out;
+  }
+
+  function multiply(a, b) {
+    return [a[0] * b[0] + a[1] * b[2], a[0] * b[1] + a[1] * b[3], a[2] * b[0] + a[3] * b[2], a[2] * b[1] + a[3] * b[3], a[4] * b[0] + a[5] * b[2] + b[4], a[4] * b[1] + a[5] * b[3] + b[5]];
+  }
+
+  function hexToText(hex) {
+    var out = '';
+    for (var i = 0; i + 3 < hex.length; i += 4) out += String.fromCharCode(parseInt(hex.substr(i, 4), 16));
+    return out;
+  }
+
+  function parseCMap(text) {
+    var map = {}, m, n;
+    var chars = /beginbfchar([^]*?)endbfchar/g, ranges = /beginbfrange([^]*?)endbfrange/g;
+    while ((m = chars.exec(text))) {
+      var pair = /<([0-9a-f]+)>\s*<([0-9a-f\s]*)>/gi;
+      while ((n = pair.exec(m[1]))) map[parseInt(n[1], 16)] = hexToText(n[2].replace(/\s/g, ''));
+    }
+    while ((m = ranges.exec(text))) {
+      var row = /<([0-9a-f]+)>\s*<([0-9a-f]+)>\s*(?:<([0-9a-f]+)>|\[([^\]]*)\])/gi;
+      while ((n = row.exec(m[1]))) {
+        var from = parseInt(n[1], 16), to = Math.min(parseInt(n[2], 16), from + 65535), list = n[4] ? n[4].match(/[0-9a-f]+/gi) || [] : null;
+        for (var c = from; c <= to; c++) {
+          if (list) map[c] = hexToText(list[c - from] || '');
+          else map[c] = hexToText(n[3].slice(0, -4)) + String.fromCharCode(parseInt(n[3].slice(-4), 16) + c - from);
+        }
+      }
+    }
+    return map;
+  }
+
+  function readString(token) {
+    if (token[0] === '<') {
+      var hex = token.replace(/[^0-9a-f]/gi, '');
+      if (hex.length % 2) hex += '0';
+      return hex.replace(/../g, function (h) { return String.fromCharCode(parseInt(h, 16)); });
+    }
+    return token.slice(1, -1).replace(/\\(\r\n|[0-7]{1,3}|[^])/g, function (_, c) {
+      if (/^[0-7]/.test(c)) return String.fromCharCode(parseInt(c, 8) & 255);
+      return { n: '\n', r: '\r', t: '\t', b: '', f: '', '\n': '', '\r\n': '' }[c] === undefined ? c : { n: '\n', r: '\r', t: '\t', b: '', f: '', '\n': '', '\r\n': '' }[c];
+    });
+  }
+
+  /* Reads the text of a PDF. Scanned pages hold pictures, so they have no text to read. */
+  async function pdfToText(buffer) {
+    var bytes = new Uint8Array(buffer), s = latin(bytes), objects = {}, m;
+    if (s.slice(0, 1024).indexOf('%PDF') < 0) throw new Error('This file is not a valid PDF.');
+    if (/\/Encrypt\s+\d+\s+\d+\s+R/.test(s)) throw new Error('This PDF is protected. Copy the text and paste it instead.');
+    var start = /(\d+)\s+\d+\s+obj\b/g;
+    while ((m = start.exec(s))) {
+      var from = start.lastIndex, end = s.indexOf('endobj', from), at = s.indexOf('stream', from);
+      if (end < 0) end = s.length;
+      if (at >= 0 && at < end) {
+        var data = at + 6 + (s[at + 6] === '\r' ? 1 : 0) + 1, stop = s.indexOf('endstream', data);
+        if (stop < 0) stop = s.length;
+        objects[m[1]] = { dict: s.slice(from, at), from: data, to: stop };
+        start.lastIndex = stop;
+      } else {
+        objects[m[1]] = { dict: s.slice(from, end) };
+        start.lastIndex = end;
+      }
+    }
+
+    async function streamOf(o) {
+      if (!o || o.from === undefined) return '';
+      var part = bytes.subarray(o.from, o.to);
+      if (/\/FlateDecode/.test(o.dict)) return latin(await inflateSafe(part));
+      return /\/Filter/.test(o.dict) ? '' : latin(part);
+    }
+
+    /* Newer files pack small objects together in object streams. */
+    for (var key of Object.keys(objects)) {
+      if (!/\/Type\s*\/ObjStm/.test(objects[key].dict)) continue;
+      var packed = await streamOf(objects[key]), first = Number((objects[key].dict.match(/\/First\s+(\d+)/) || [])[1]);
+      var index = (packed.slice(0, first).match(/\d+/g) || []).map(Number);
+      for (var i = 0; i < index.length; i += 2) objects[index[i]] = { dict: packed.slice(first + index[i + 1], i + 3 < index.length ? first + index[i + 3] : undefined) };
+    }
+
+    /* Returns the value of a key as text and follows one reference. */
+    function value(dict, name) {
+      var found = new RegExp('/' + name + '(?![A-Za-z0-9])\\s*').exec(dict || '');
+      if (!found) return '';
+      var rest = dict.slice(found.index + found[0].length), ref = rest.match(/^(\d+)\s+\d+\s+R/);
+      if (ref) return (objects[ref[1]] || { dict: '' }).dict.trim();
+      var open = rest.slice(0, 2) === '<<' ? '<<' : rest[0] === '[' ? '[' : '';
+      if (!open) return rest.split(/[\/>\]\r\n]/)[0].trim();
+      for (var i = 0, depth = 0; i < rest.length; i++) {
+        if (open === '[') { if (rest[i] === '[') depth++; else if (rest[i] === ']' && !--depth) return rest.slice(0, i + 1); }
+        else if (rest.substr(i, 2) === '<<') { depth++; i++; }
+        else if (rest.substr(i, 2) === '>>') { i++; if (!--depth) return rest.slice(0, i + 1); }
+      }
+      return rest;
+    }
+    function refs(text) { return (text.match(/\d+\s+\d+\s+R/g) || []).map(function (r) { return r.split(/\s/)[0]; }); }
+
+    var pages = [], visited = {};
+    function walk(id, inherited) {
+      if (visited[id] || !objects[id]) return;
+      visited[id] = true;
+      var dict = objects[id].dict, resources = value(dict, 'Resources') || inherited;
+      if (/\/Kids/.test(dict)) refs(value(dict, 'Kids')).forEach(function (k) { walk(k, resources); });
+      else if (/\/Type\s*\/Page(?!s)/.test(dict)) pages.push({ dict: dict, resources: resources });
+    }
+    Object.keys(objects).forEach(function (id) { var d = objects[id].dict; if (/\/Type\s*\/Pages/.test(d) && !/\/Parent/.test(d)) walk(id, ''); });
+    if (!pages.length) Object.keys(objects).forEach(function (id) { walk(id, ''); });
+
+    var cache = {};
+    async function fontOf(id) {
+      if (cache[id]) return cache[id];
+      var dict = (objects[id] || { dict: '' }).dict, font = { wide: /\/Type0/.test(dict), map: null, widths: {}, normal: 500 };
+      var unicode = dict.match(/\/ToUnicode\s+(\d+)/);
+      if (unicode) font.map = parseCMap(await streamOf(objects[unicode[1]]));
+      if (font.wide) {
+        var child = refs(value(dict, 'DescendantFonts'))[0], inner = child ? objects[child].dict : value(dict, 'DescendantFonts');
+        font.normal = Number(value(inner, 'DW')) || 1000;
+        var row = /(\d+)\s*(?:\[([^\]]*)\]|(\d+)\s+([\d.]+))/g, w, table = value(inner, 'W').slice(1);
+        while ((w = row.exec(table))) {
+          if (w[2] !== undefined) w[2].trim().split(/\s+/).forEach(function (v, n) { font.widths[+w[1] + n] = Number(v); });
+          else for (var c = +w[1]; c <= +w[3] && c < 65536; c++) font.widths[c] = Number(w[4]);
+        }
+      } else {
+        var firstChar = Number(value(dict, 'FirstChar')) || 0;
+        (value(dict, 'Widths').match(/[\d.]+/g) || []).forEach(function (v, n) { font.widths[firstChar + n] = Number(v); });
+      }
+      return (cache[id] = font);
+    }
+
+    var ansi = new TextDecoder('windows-1252'), out = '';
+    for (var page of pages) {
+      var fonts = {}, pair, pairs = /\/([^\s\/<>\[\]]+)\s+(\d+)\s+\d+\s+R/g, fontDict = value(page.resources, 'Font');
+      while ((pair = pairs.exec(fontDict))) fonts[pair[1]] = await fontOf(pair[2]);
+      var contents = page.dict.match(/\/Contents\s*(\[[^\]]*\]|\d+\s+\d+\s+R)/), code = '';
+      for (var id of contents ? refs(contents[1]) : []) {
+        var target = objects[id];
+        if (target && target.from === undefined) { for (var sub of refs(target.dict)) code += await streamOf(objects[sub]) + '\n'; }
+        else code += await streamOf(target) + '\n';
+      }
+
+      var token = /\((?:\\[^]|[^\\()]|\((?:\\[^]|[^\\()])*\))*\)|<[0-9a-fA-F\s]*>|<<|>>|[\[\]]|\/[^\s\/<>\[\]()]*|[^\s\/<>\[\]()]+/g;
+      var stack = [], saved = [], ctm = [1, 0, 0, 1, 0, 0], tm = ctm, line = ctm, font = null, size = 1, leading = 0, last = null, t;
+      var show = function (raw) {
+        var place = multiply(tm, ctm), scale = Math.hypot(place[2], place[3]) * Math.abs(size) || 1, across = Math.hypot(tm[0], tm[1]) || 1;
+        var text = '', width = 0, stepSize = font && font.wide ? 2 : 1;
+        for (var i = 0; i < raw.length; i += stepSize) {
+          var c = stepSize === 2 ? raw.charCodeAt(i) * 256 + (raw.charCodeAt(i + 1) || 0) : raw.charCodeAt(i);
+          var mapped = font && font.map && font.map[c];
+          text += mapped !== undefined && mapped !== null && mapped !== false ? mapped : stepSize === 1 ? ansi.decode(new Uint8Array([c])) : '';
+          width += (font && font.widths[c] !== undefined ? font.widths[c] : font ? font.normal : 500) / 1000 * size;
+        }
+        if (last) {
+          var drop = Math.abs(place[5] - last.y);
+          if (drop > scale * 0.5) out += drop > last.size * 1.9 ? '\n\n' : '\n';
+          else if (place[4] - last.x > scale * 0.15 && !/\s$/.test(out) && !/^\s/.test(text)) out += ' ';
+        }
+        out += text;
+        tm = multiply([1, 0, 0, 1, width, 0], tm);
+        place = multiply(tm, ctm);
+        last = { x: place[4], y: place[5], size: scale };
+      };
+      var move = function (x, y) { line = multiply([1, 0, 0, 1, x, y], line); tm = line; };
+      while ((t = token.exec(code))) {
+        var v = t[0];
+        if (/^[(<\[\]\/>]/.test(v) || /^[-+.\d]/.test(v)) { stack.push(v); continue; }
+        var nums = stack.map(Number), n = nums.length;
+        if (v === 'q') saved.push(ctm);
+        else if (v === 'Q') ctm = saved.pop() || ctm;
+        else if (v === 'cm') ctm = multiply(nums.slice(-6), ctm);
+        else if (v === 'BT') { tm = line = [1, 0, 0, 1, 0, 0]; }
+        else if (v === 'Tf') { font = fonts[String(stack[n - 2]).slice(1)] || null; size = nums[n - 1]; }
+        else if (v === 'TL') leading = nums[n - 1];
+        else if (v === 'Tm') { line = nums.slice(-6); tm = line; }
+        else if (v === 'Td') move(nums[n - 2], nums[n - 1]);
+        else if (v === 'TD') { leading = -nums[n - 1]; move(nums[n - 2], nums[n - 1]); }
+        else if (v === 'T*') move(0, -leading);
+        else if (v === 'Tj') show(readString(stack[n - 1] || '()'));
+        else if (v === "'" || v === '"') { move(0, -leading); show(readString(stack[n - 1] || '()')); }
+        else if (v === 'TJ') stack.forEach(function (part) {
+          if (/^[(<]/.test(part)) show(readString(part));
+          else if (/^[-+.\d]/.test(part)) tm = multiply([1, 0, 0, 1, -Number(part) / 1000 * size, 0], tm);
+        });
+        stack = [];
+      }
+      out += '\n\n';
+    }
+    out = out.replace(/\u0000/g, '').replace(/[ \t\u00a0]+/g, ' ').replace(/ ?\n ?/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+    if ((out.match(/[A-Za-z]{2,}/g) || []).length < 10) throw new Error('No readable text was found. The PDF may be a scan. Paste the text instead.');
+    return out;
+  }
+
   async function readDocument(file) {
     if (file.size > MAX_BYTES) throw new Error('The file is larger than 5 MB. Paste the text instead.');
     if (/\.docx$/i.test(file.name)) return docxToText(await file.arrayBuffer());
     if (/\.(txt|md|text)$/i.test(file.name)) return file.text();
-    if (/\.pdf$/i.test(file.name)) throw new Error('PDF files cannot be read here. Open the PDF, select all, copy, and paste the text.');
-    throw new Error('Use a .docx, .txt or .md file, or paste the text.');
+    if (/\.pdf$/i.test(file.name)) return pdfToText(await file.arrayBuffer());
+    throw new Error('Use a .pdf, .docx, .txt or .md file, or paste the text.');
   }
 
   function download(name, content, type) {
@@ -1755,7 +1966,7 @@ blockquote { margin: 14px 0; padding: 4px 0 4px 16px; border-left: 4px solid var
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
   }
 
-  var api = { readDocument: readDocument, docxToText: docxToText, download: download };
+  var api = { readDocument: readDocument, docxToText: docxToText, pdfToText: pdfToText, download: download };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.Files = api;
 })(typeof self !== 'undefined' ? self : this);
@@ -2013,8 +2224,8 @@ blockquote { margin: 14px 0; padding: 4px 0 4px 16px; border-left: 4px solid var
   }
 
   function newPage() {
-    return '<div class="page narrow"><h1>New bid</h1><p>Paste the full text of the RFP, grant call or tender. You can also choose a .docx, .txt or .md file. For a PDF, open it, select all, copy and paste.</p>' +
-      '<div class="row"><label class="btn file">' + icon('file') + 'Choose a file<input type="file" accept=".docx,.txt,.md" data-change="file"></label>' +
+    return '<div class="page narrow"><h1>New bid</h1><p>Paste the full text of the RFP, grant call or tender. You can also choose a .pdf, .docx, .txt or .md file. Scanned PDF pages have no text, so paste those instead.</p>' +
+      '<div class="row"><label class="btn file">' + icon('file') + 'Choose a file<input type="file" accept=".pdf,.docx,.txt,.md" data-change="file"></label>' +
       S.documents.map(function (d) { return '<button class="btn" data-action="fill-sample" data-id="' + d.id + '">Sample ' + (d.type === 'RFP' ? 'RFP' : d.type.toLowerCase()) + '</button>'; }).join('') + '</div>' +
       '<label class="field">Document text<textarea id="source" rows="12" data-input="source" placeholder="Paste the document here">' + esc(ui.draftText) + '</textarea></label>' +
       '<div class="row"><button class="btn btn-main" data-action="create-bid">Find the requirements</button><span class="muted" id="source-count">' + plural(E.wordCount(ui.draftText), 'word') + '</span></div></div>';
@@ -2530,6 +2741,17 @@ test('reads the text of a Word file', async () => {
   const text = await Files.docxToText(zip.buffer.slice(zip.byteOffset, zip.byteOffset + zip.length));
   assert.equal(text, 'Bidders must sign & date.\n- Item');
 });
+
+test('reads the text of a PDF file and refuses one without text', async () => {
+  const make = (body) => {
+    const packed = zlib.deflateSync(Buffer.from(body));
+    return Buffer.concat([Buffer.from('%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n3 0 obj\n<< /Type /Page /Parent 2 0 R /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>\nendobj\n5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n4 0 obj\n<< /Length ' + packed.length + ' /Filter /FlateDecode >>\nstream\n'), packed, Buffer.from('\nendstream\nendobj\ntrailer << /Root 1 0 R >>\n%%EOF')]);
+  };
+  const read = (b) => Files.pdfToText(b.buffer.slice(b.byteOffset, b.byteOffset + b.length));
+  const text = await read(make('BT /F1 12 Tf 72 700 Td (Bidders must sign \\(and date\\) the form.) Tj 0 -14 Td [(Bidders must) -300 (submit two copies of the offer.)] TJ ET'));
+  assert.equal(text, 'Bidders must sign (and date) the form.\nBidders must submit two copies of the offer.');
+  await assert.rejects(read(make('q 100 0 0 100 0 0 cm /Im1 Do Q')), /No readable text/);
+});
 ~~~~
 ===== END FILE: tests/engine.test.js =====
 
@@ -2713,7 +2935,7 @@ node -e "const f=require('fs'),c=require('crypto');for(const p of process.argv.s
 
 2. Compare each value with Part 7. If one differs, first check the line endings (they have to be LF) and the last line break. Then compare the file with Part 8.
 3. Run `node --check js/app.js`. It prints nothing when the file is valid.
-4. Run `node --test tests/engine.test.js`. The result has to be 16 passed and 0 failed.
+4. Run `node --test tests/engine.test.js`. The result has to be 17 passed and 0 failed.
 
 The usual causes of a difference are: quotes changed to curly quotes, a backslash lost in a regular expression, an escape such as `\u2022` replaced by the real character, a shortened list of words, or a missing last line break.
 
@@ -2793,6 +3015,9 @@ Use this list to check that nothing was lost while copying. Every name below has
 | documentXmlToText | Turns the inner document of a Word file into lines. Each paragraph becomes one line, and list paragraphs start with a hyphen so that the engine sees them as list items |
 | inflate | Unpacks compressed data with the browser's own `DecompressionStream` |
 | docxToText | Finds the inner document in the Word file and reads it. A Word file is a zip archive, so the function reads the list at the end of the archive, finds `word/document.xml` and unpacks only that part |
+| inflateSafe, latin, multiply, hexToText, readString | Small helpers for PDF files: unpacking, bytes to text, positions and strings |
+| parseCMap | Reads the table that turns the codes of a PDF font into characters |
+| pdfToText | Reads the objects, pages, fonts and drawing commands of a PDF and rebuilds the lines from the position of each piece of text |
 | readDocument | Checks size and type, then reads the file or explains what to do instead |
 | download | Saves text as a file on the person's computer |
 
@@ -2829,7 +3054,7 @@ These notes help when the person later asks why something is the way it is, or a
 - **Why does editing remove the approval?** An approval is for a certain text. When the text changes, somebody has to look at it again.
 - **Why is the score limited to 89?** An average can hide a missing mandatory item. The limit makes sure that a bid never looks ready when it could be rejected.
 - **Why is the buyer's side listed separately?** Rights of the buyer, such as asking for a demonstration, matter for planning, but nobody has to answer them in the proposal.
-- **Why no PDF reader?** A good one needs a large library. Copying the text takes a few seconds and keeps the project free of dependencies.
+- **Why a small PDF reader of our own?** The usual libraries are larger than the whole project and would break the rule of no dependencies. This reader handles the common case, which is a PDF with real text made by an office program or a browser. The text is always shown first, so a person can correct it.
 - **Why line numbers everywhere?** They let a person check any result against the source at once. Trust comes from checking, not from the score.
 
 If the person asks for a change after the build, make the smallest change that does it, run the tests again, and add a test when a rule in the engine changes.
